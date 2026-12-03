@@ -136,7 +136,9 @@ export function courseNode(locale: string, c: CourseInput): SchemaNode {
     name: c.name,
     description: c.description,
     inLanguage: lang(l),
-    provider: { "@id": ORG_ID },
+    url: `${SITE_URL}/${l}/classes`,
+    // inlined (not @id-only): validators parse each item standalone and need name + type
+    provider: { "@type": "Organization", "@id": ORG_ID, name: "Teacher Bek", url: `${SITE_URL}/${l}` },
     educationalLevel: c.ages,
     typicalAgeRange: `${c.minAge}-${c.maxAge}`,
     audience: {
@@ -150,7 +152,7 @@ export function courseNode(locale: string, c: CourseInput): SchemaNode {
       "@type": "CourseInstance",
       courseMode: "onsite",
       location: PLACE,
-      instructor: { "@id": PERSON_ID },
+      instructor: { "@type": "Person", "@id": PERSON_ID, name: "Bek" },
       courseSchedule: {
         "@type": "Schedule",
         repeatFrequency: "P1W",
