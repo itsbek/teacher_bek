@@ -132,23 +132,10 @@ html.leaving .cur .c-dot,html.arriving .cur .c-dot,html.menu-open .cur .c-dot{ba
 html.menu-open .cur .c-ring{background:var(--ink)}
 .mag{display:inline-flex;transform:translate3d(var(--mx,0),var(--my,0),0);transition:transform .6s var(--release)}
 
-/* preloader: the mark draws itself, the dot drops, the name appears, then it all flies to the header */
-.loader{display:none}
-html.loading .loader{display:grid;position:fixed;inset:0;z-index:200;background:var(--paper);place-items:center;transition:opacity .22s var(--settle);animation:ldgone 0s 2.5s forwards}
-@keyframes ldgone{to{visibility:hidden;pointer-events:none}}
-html.loading body{overflow:hidden}
-.ld{display:flex;align-items:center;gap:18px;transform-origin:center}
-.ld b svg{height:1em;width:auto;overflow:visible;vertical-align:-.25em;margin-right:-.03em}
-.ld .ld-ek{opacity:0;animation:lwin .25s .45s var(--release) forwards;display:inline-block}
-.ld .lm-p{fill:none;stroke:var(--ink);stroke-width:9;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw .5s .03s var(--settle) forwards}
-.ld .lm-d{fill:var(--blue);opacity:0;animation:dotdrop .4s .3s var(--pop) forwards}
-.ld .lw{display:grid;line-height:.86}
-.ld .lw i{opacity:0;animation:lwin .25s .35s var(--release) forwards}
-.ld .lw i{font:italic 300 clamp(26px,3.2vw,40px)/1 var(--serif)}
-.ld .lw b{font:800 clamp(80px,11vw,150px)/.9 var(--sans);font-stretch:62%;letter-spacing:-.02em}
+/* intro: once per visit the header mark draws itself in place; the page is never covered */
+html.intro .logo .lm-p{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .7s .1s var(--settle) forwards}
+html.intro .logo .lm-d{animation:dotdrop .5s .5s var(--pop) both}
 @keyframes draw{to{stroke-dashoffset:0}}
-@keyframes lwin{to{opacity:1;transform:none}}
-html.loading .loader.out{opacity:0}
 
 /* page transition: blue rises, the mark draws, then the next page is uncovered */
 .veil{position:fixed;inset:0;z-index:150;background:var(--blue);display:grid;place-items:center;transform:translateY(101%);pointer-events:none}

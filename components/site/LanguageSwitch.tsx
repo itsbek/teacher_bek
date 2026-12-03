@@ -18,7 +18,8 @@ interface LanguageSwitchProps {
  * (lang, layout, messages), so the runtime's page transition does a full load to it, as the prototype did.
  */
 export function LanguageSwitch({ locale, targetLocale, className, cursor, ariaLabel, children }: LanguageSwitchProps) {
-  const pathname = usePathname();
+  const raw = usePathname();
+  const pathname = raw === "/" ? `/${locale}` : raw; // "/" = default-locale home served by a rewrite
   const rest = pathname.replace(new RegExp(`^/${locale}(?=/|$)`), "");
   return (
     <a

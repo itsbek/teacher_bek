@@ -335,7 +335,7 @@ html.rm .k-s,html.rm .k-mean,html.rm .k-why{--a:1;--m:1;--w:1;--arc:1}
 .hl{background-image:linear-gradient(#CFE3FD,#CFE3FD)}
 .why-curve path,.write-line path,.u-draw path{stroke:var(--blue)!important}
 /* scoped to the story page (#hero only exists there) so Classes/Approach keep their own dot colours */
-:root:has(#hero) :is(.logo .lm-d,.ld .lm-d,.foot .logo .lm-d,.ha-d,.menu .menu-mark .lm-d){fill:var(--blue)!important}
+:root:has(#hero) :is(.logo .lm-d,.foot .logo .lm-d,.ha-d,.menu .menu-mark .lm-d){fill:var(--blue)!important}
 :root:has(#hero) .menu .menu-mark .lm-d{fill:#fff!important}
 @media (min-width:1000px){.hero-art{height:min(64vh,600px);transform:translateY(-58%) translateX(calc(var(--split,0) * 30vw))}}
 @media (max-width:999px){.keys .stage{padding-top:76px;gap:12px}.k-ill{display:none}.k-en{font-size:30px}.keys .t-l{font-size:30px}.k-s{padding:16px 18px;gap:8px}.k-mean{font-size:20px}.k-why{font-size:20px}}

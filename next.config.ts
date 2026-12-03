@@ -19,6 +19,8 @@ function sentryHost(): string {
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  /* Inline the (small) CSS into the HTML so no stylesheet blocks first paint. */
+  experimental: { inlineCss: true },
   outputFileTracingIncludes: {
     '/[locale]/opengraph-image': ['./lib/og/archivo-og-800.ttf'],
     '/[locale]/twitter-image': ['./lib/og/archivo-og-800.ttf'],

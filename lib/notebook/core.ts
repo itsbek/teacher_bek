@@ -1,5 +1,5 @@
 /* Teacher Bek — shared runtime: scroll, frame loop, cursor states, magnetic controls, menu, field notes,
-   protected images, preloader (the mark draws itself) and page transitions (blue rises, the mark draws, the
+   protected images, intro (the header mark draws itself) and page transitions (blue rises, the mark draws, the
    next page is uncovered). Ported from docs/v4/proto2/js/core.js.
 
    Lifecycle in Next.js:
@@ -51,7 +51,7 @@ export interface Core {
   hooks: Hook[];
   addHook: (h: Hook) => () => void;
   mouse: () => [number, number, boolean];
-  /** fonts loaded and the preloader (if any) gone */
+  /** fonts loaded */
   ready: Promise<void>;
   notes: Record<string, NoteText>;
   /** start watching new .ill drawings so they only wobble on screen */
@@ -387,8 +387,10 @@ export function initCore(opts: CoreOptions): Core {
       e.preventDefault();
       e.stopPropagation();
       if (pending) return;
-      const loc = (p: string): string => p.split("/")[1] ?? "";
-      const sameDoc = url.pathname === location.pathname && url.search === location.search;
+      /* "/" is the default-locale home served in place (middleware rewrite): same page as /<lang> */
+      const norm = (p: string): string => (p === "/" ? `/${root.lang}` : p);
+      const loc = (p: string): string => norm(p).split("/")[1] ?? "";
+      const sameDoc = norm(url.pathname) === norm(location.pathname) && url.search === location.search;
       const full = loc(url.pathname) !== loc(location.pathname);
       pending = url.pathname + url.search + url.hash;
       root.classList.add("leaving");
@@ -426,34 +428,14 @@ export function initCore(opts: CoreOptions): Core {
     if (e.persisted) root.classList.remove("leaving");
   }, { signal });
 
-  /* preloader: once per visit */
-  function preload(): Promise<void> {
-    return new Promise((done) => {
-      const L = $(".loader");
-      if (dead || !L || !root.classList.contains("loading")) {
-        if (!dead && !L) root.classList.remove("loading");
-        return done();
-      }
-      let fin = false;
-      const finish = (): void => {
-        if (fin || dead) return;
-        fin = true;
-        L.classList.add("out");
-        try {
-          sessionStorage.setItem("bek-loaded", "1");
-        } catch {
-          /* private mode */
-        }
-        later(240, () => {
-          root.classList.remove("loading");
-          done();
-        });
-      };
-      (["pointerdown", "keydown", "wheel", "touchstart"] as const).forEach((ev) =>
-        addEventListener(ev, finish, { once: true, passive: true, signal }),
-      );
-      later(700, finish);
-    });
+  /* intro: once per visit the header mark draws itself in place. Nothing covers the page and nothing waits. */
+  if (root.classList.contains("intro")) {
+    try {
+      sessionStorage.setItem("bek-loaded", "1");
+    } catch {
+      /* private mode */
+    }
+    later(1500, () => root.classList.remove("intro"));
   }
 
   /* 4.2 · a thin line on the page edge shows how far through the notebook you are */
@@ -528,7 +510,7 @@ export function initCore(opts: CoreOptions): Core {
     });
   }
 
-  const ready: Promise<void> = document.fonts.ready.then(preload);
+  const ready: Promise<void> = document.fonts.ready.then(() => undefined);
 
   let firstPage = true;
   function mountPage(): () => void {

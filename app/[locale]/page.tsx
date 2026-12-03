@@ -89,17 +89,6 @@ export default async function Page({ params }: Props) {
   return (
     <>
       <JsonLd data={ld} />
-      <div className="loader" aria-hidden="true">
-        <div className="ld">
-          <span className="lw">
-            <i>teacher</i>
-            <b>
-              <Mark viewBox="12 6 42 80" />
-              <span className="ld-ek">ek</span>
-            </b>
-          </span>
-        </div>
-      </div>
       <main id="main">
         {/* 1 · HERO — the headline splits apart as you scroll; "why" can be pulled */}
         <div className="pin cover turns" id="cover">

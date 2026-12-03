@@ -54,14 +54,14 @@ const hand = localFont({
 });
 
 /* Runs before first paint (same as the prototype's head script): js / reduced motion / lite tier, the
-   arrival half of a cross-locale page transition, and the preloader — home page only, once per visit. */
+   arrival half of a cross-locale page transition, and the header-mark intro — home page only, once per visit. */
 const BOOT = `(function(){var d=document.documentElement,q=location.search,ss;try{ss=sessionStorage}catch(e){}
 var rm=matchMedia('(prefers-reduced-motion: reduce)').matches||/[?&]rm\\b/.test(q);
 var c=navigator.connection||{};var lite=/[?&]lite\\b/.test(q)||c.saveData||(navigator.deviceMemory||8)<=4||(navigator.hardwareConcurrency||8)<=4;
 d.classList.add('js');if(rm)d.classList.add('rm');if(lite)d.classList.add('lite');
-var home=/^\\/(en|vi)\\/?$/.test(location.pathname);
+var home=/^\\/((en|vi)\\/?)?$/.test(location.pathname);
 if(ss&&ss.getItem('bek-arrive')){ss.removeItem('bek-arrive');if(!rm)d.classList.add('arriving')}
-else if(home&&!rm&&!(ss&&ss.getItem('bek-loaded'))&&!/[?&]noload\\b/.test(q))d.classList.add('loading');})();`;
+else if(home&&!rm&&!(ss&&ss.getItem('bek-loaded'))&&!/[?&]noload\\b/.test(q))d.classList.add('intro');})();`;
 
 /* Google Analytics 4. Page views are sent by <Analytics /> on each route change (send_page_view: false), so
    client navigations count once, with the right title. Google signals and ad personalisation are off.
