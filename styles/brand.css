@@ -134,15 +134,16 @@ html.menu-open .cur .c-ring{background:var(--ink)}
 
 /* preloader: the mark draws itself, the dot drops, the name appears, then it all flies to the header */
 .loader{display:none}
-html.loading .loader{display:grid;position:fixed;inset:0;z-index:200;background:var(--paper);place-items:center;transition:opacity .5s .2s var(--settle)}
+html.loading .loader{display:grid;position:fixed;inset:0;z-index:200;background:var(--paper);place-items:center;transition:opacity .22s var(--settle);animation:ldgone 0s 2.5s forwards}
+@keyframes ldgone{to{visibility:hidden;pointer-events:none}}
 html.loading body{overflow:hidden}
 .ld{display:flex;align-items:center;gap:18px;transform-origin:center}
 .ld b svg{height:1em;width:auto;overflow:visible;vertical-align:-.25em;margin-right:-.03em}
-.ld .ld-ek{opacity:0;animation:lwin .6s 1.3s var(--release) forwards;display:inline-block}
-.ld .lm-p{fill:none;stroke:var(--ink);stroke-width:9;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.1s .15s var(--settle) forwards}
-.ld .lm-d{fill:var(--blue);opacity:0;animation:dotdrop .9s 1.15s var(--pop) forwards}
+.ld .ld-ek{opacity:0;animation:lwin .25s .45s var(--release) forwards;display:inline-block}
+.ld .lm-p{fill:none;stroke:var(--ink);stroke-width:9;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw .5s .03s var(--settle) forwards}
+.ld .lm-d{fill:var(--blue);opacity:0;animation:dotdrop .4s .3s var(--pop) forwards}
 .ld .lw{display:grid;line-height:.86}
-.ld .lw i{opacity:0;animation:lwin .6s 1.1s var(--release) forwards}
+.ld .lw i{opacity:0;animation:lwin .25s .35s var(--release) forwards}
 .ld .lw i{font:italic 300 clamp(26px,3.2vw,40px)/1 var(--serif)}
 .ld .lw b{font:800 clamp(80px,11vw,150px)/.9 var(--sans);font-stretch:62%;letter-spacing:-.02em}
 @keyframes draw{to{stroke-dashoffset:0}}
@@ -190,7 +191,7 @@ html.arrived .veil{transform:translateY(-101%);transition:transform .8s .1s var(
 .talk{padding:clamp(80px,12vh,128px) var(--m);display:grid;gap:clamp(28px,5vh,48px);background:var(--mist)}
 @media (min-width:1000px){.talk{grid-template-columns:5fr 6fr;column-gap:clamp(32px,5vw,96px);align-items:start}.talk-head{position:sticky;top:120px}.chat,.chat-in{grid-column:2}.chat{grid-row:1}.chat-in{grid-row:2}}
 .talk h2{font-size:clamp(46px,7vw,124px);line-height:.9;font-weight:800;font-stretch:62%;letter-spacing:-.03em}
-.talk h2 em{display:block;font:italic 300 .5em/1.1 var(--serif);letter-spacing:0;color:var(--blue);margin-top:.2em}
+.talk h2 em{display:block;font:italic 300 .5em/1.1 var(--serif);letter-spacing:0;color:var(--blue-deep);margin-top:.2em}
 .talk-sub{font:400 clamp(18px,1.5vw,22px)/1.5 var(--sans);margin-top:18px;max-width:34ch;color:var(--ink-2)}
 .chat{display:grid;gap:10px;align-content:start;min-height:120px}
 .bb{max-width:min(520px,86%);padding:14px 18px;border-radius:22px;font:400 clamp(17px,1.4vw,20px)/1.4 var(--sans);opacity:0;transform:translateY(12px) scale(.96);transition:opacity .35s var(--release),transform .5s var(--pop)}
@@ -249,3 +250,4 @@ html.rm *{animation-duration:.01s!important;transition-duration:.01s!important}
 .foot-legal{display:flex;gap:18px;flex-wrap:wrap}
 .foot-legal a{text-decoration:none}
 .foot-legal a:hover,.foot-legal a:focus-visible{text-decoration:underline}
+.lg-t{display:inline-block;width:0;color:transparent;pointer-events:none;user-select:none}

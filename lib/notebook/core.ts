@@ -444,7 +444,7 @@ export function initCore(opts: CoreOptions): Core {
         } catch {
           /* private mode */
         }
-        later(650, () => {
+        later(240, () => {
           root.classList.remove("loading");
           done();
         });
@@ -452,7 +452,7 @@ export function initCore(opts: CoreOptions): Core {
       (["pointerdown", "keydown", "wheel", "touchstart"] as const).forEach((ev) =>
         addEventListener(ev, finish, { once: true, passive: true, signal }),
       );
-      later(2300, finish);
+      later(700, finish);
     });
   }
 

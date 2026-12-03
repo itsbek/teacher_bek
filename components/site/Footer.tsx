@@ -65,7 +65,7 @@ export async function Footer({ locale }: FooterProps) {
         <Chat locale={locale} strings={chat} />
       </section>
       <footer className="foot" data-tone="dark">
-        <Link className="logo" href={`/${locale}`} aria-label={t("brand")}>
+        <Link className="logo" href={`/${locale}`} aria-label={t("homeLabel")}>
           <LogoWord />
         </Link>
         <div className="foot-grid">

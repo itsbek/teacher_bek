@@ -21,9 +21,10 @@ export function Mark({ viewBox = "0 0 64 84", className, pathClass = "lm-p", dot
 export function LogoWord() {
   return (
     <span className="lw">
-      <i>teacher</i>
+      <i>teacher</i>{" "}
       <b>
         <span className="lg-b" data-mark="">
+          <span className="lg-t">B</span>
           <Mark viewBox="12 6 42 80" />
         </span>
         ek

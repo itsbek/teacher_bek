@@ -2,7 +2,7 @@
   "site": {
     "skipLink": "Chuyển đến nội dung",
     "brand": "Thầy Bek",
-    "homeLabel": "Thầy Bek, trang chủ",
+    "homeLabel": "Teacher Bek, trang chủ",
     "navLabel": "Chính",
     "footerNavLabel": "Chân trang",
     "nav": {
@@ -15,7 +15,7 @@
     },
     "language": {
       "switchTo": "EN",
-      "switchLabel": "English",
+      "switchLabel": "EN, English",
       "switchHrefLang": "en"
     },
     "chip": {

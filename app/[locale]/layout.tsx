@@ -47,7 +47,8 @@ const hand = localFont({
   weight: "400",
   style: "normal",
   display: "swap",
-  preload: false,
+  preload: true,
+  adjustFontFallback: "Arial",
   fallback: ["Comic Sans MS", "cursive"],
   variable: "--font-hand",
 });
@@ -148,7 +149,7 @@ export default async function LocaleLayout({
         <Script id="ga-init" strategy="afterInteractive">
           {gaInit(locale)}
         </Script>
-        <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="afterInteractive" />
+        <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="lazyOnload" />
         <Analytics locale={locale} />
       </body>
     </html>

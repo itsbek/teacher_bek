@@ -30,7 +30,7 @@ const rich = {
 
 function NoteMark({ id, n, label }: { id: string; n: number; label: string }) {
   return (
-    <button type="button" className="nm" data-note={id} aria-label={label} aria-expanded="false" data-cur="note">
+    <button type="button" className="nm" data-note={id} aria-label={`${n}, ${label}`} aria-expanded="false" data-cur="note">
       {n}
     </button>
   );
@@ -102,7 +102,7 @@ export default async function Page({ params }: Props) {
       </div>
       <main id="main">
         {/* 1 · HERO — the headline splits apart as you scroll; "why" can be pulled */}
-        <div className="pin cover" id="cover">
+        <div className="pin cover turns" id="cover">
           <section className="hero stage" id="hero" data-tone="light" data-age="5">
             <p className="t-label hero-eyebrow">{t("cover.eyebrow")}</p>
             <h1 className="hero-h" aria-label={t("cover.h1Label")}>
@@ -133,7 +133,7 @@ export default async function Page({ params }: Props) {
         </div>
 
         {/* 2 · THE WALL — a notebook fills with tables, written by a pen, until the ink takes over */}
-        <section className="pin wall" id="wall" data-tone="light" data-age="6">
+        <section className="pin wall paper under turns" id="wall" data-tone="light" data-age="6">
           <div className="stage">
             <div className="wall-copy">
               <p className="t-label">{t("wall.label")}</p>
@@ -174,7 +174,7 @@ export default async function Page({ params }: Props) {
         </section>
 
         {/* 3 · THE TEST — the week drops into a school bag; lift things out of it */}
-        <section className="pin test" id="test" data-tone="light" data-age="9">
+        <section className="pin test paper under turns" id="test" data-tone="light" data-age="9">
           <div className="stage">
             <div className="test-head">
               <p className="t-label">{t("test.label")}</p>
@@ -205,7 +205,7 @@ export default async function Page({ params }: Props) {
         </section>
 
         {/* 4 · THE TURN — the rule is written on a closed door; "why?" is the handle */}
-        <section className="pin turn" id="turn" data-tone="light" data-age="11">
+        <section className="pin turn paper under turns" id="turn" data-tone="light" data-age="11">
           <div className="stage">
             <div className="light" id="light" aria-hidden="true" />
             <div className="turn-copy">
@@ -242,7 +242,7 @@ export default async function Page({ params }: Props) {
         </section>
 
         {/* 5 · GUESSING — answers are dragged into a gap and marked by hand */}
-        <section className="pin guess" id="wrong" data-tone="light" data-age="12">
+        <section className="pin guess paper under turns" id="wrong" data-tone="light" data-age="12">
           <div className="stage">
             <p className="t-label">{t("guess.label")}</p>
             <h2 className="t-l">{t.rich("guess.heading", rich)}</h2>
@@ -274,7 +274,7 @@ export default async function Page({ params }: Props) {
         </section>
 
         {/* 6 · THREE WAYS — the page turns sideways; each student gets their own object */}
-        <section className="pin six" id="six" data-tone="light" data-age="14">
+        <section className="pin six paper under turns" id="six" data-tone="light" data-age="14">
           <div className="stage">
             <div className="track" id="track">
               <div className="panel p0">
@@ -327,7 +327,7 @@ export default async function Page({ params }: Props) {
         </section>
 
         {/* 7 · DISTANCE — two sentences, one 'have' */}
-        <section className="pin keys" id="dist" data-tone="light" data-age="15">
+        <section className="pin keys paper under turns" id="dist" data-tone="light" data-age="15">
           <div className="stage">
             <div className="k-head">
               <p className="t-label">{t("dist.label")}</p>
@@ -356,7 +356,7 @@ export default async function Page({ params }: Props) {
         </section>
 
         {/* 8 · OWN WORDS — a single pen line writes the sentence */}
-        <section className="pin own" id="own" data-tone="light" data-age="17">
+        <section className="pin own paper under turns" id="own" data-tone="light" data-age="17">
           <div className="stage">
             <p className="t-label">{t("own.label")}</p>
             <p className="own-q t-voice">{N.question}</p>
@@ -380,7 +380,7 @@ export default async function Page({ params }: Props) {
         </section>
 
         {/* 9 · ABOUT — the full portrait, uncropped and protected, over a drawn mark and an oversized name */}
-        <section className="about" id="about" data-tone="light" data-age="17">
+        <section className="about paper under" id="about" data-tone="light" data-age="17">
           <div className="ab-art">
             <p className="ab-name" aria-hidden="true">
               Bek
@@ -389,7 +389,9 @@ export default async function Page({ params }: Props) {
               <Mark pathClass="am-p" dotClass="am-d" />
             </div>
             <div className="ab-photo protect" role="img" aria-label={t("about.photoAria")} data-look="">
-              <i style={{ backgroundImage: "url(/og-image.jpg)" }} />
+              <i>
+                <Image src="/og-image.jpg" alt="" fill sizes="(min-width: 1000px) 40vw, 90vw" style={{ objectFit: "cover", objectPosition: "50% 30%" }} draggable={false} />
+              </i>
             </div>
           </div>
           <div className="ab-text">
@@ -408,7 +410,7 @@ export default async function Page({ params }: Props) {
         </section>
 
         {/* 10 · THE ROOM — a drawing of the room turns into the photograph */}
-        <section className="room" id="room" data-tone="light" data-age="17">
+        <section className="room paper" id="room" data-tone="light" data-age="17">
           <h2 className="t-l">{t.rich("room.heading", rich)}</h2>
           <div className="room-photo" data-look="">
             <Image
