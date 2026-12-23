@@ -80,18 +80,18 @@ export function mountPaper(B: Core): () => void {
 
   const unhook = B.addHook((y) => {
     if (RM || TOUCH) return;
-    const vh = innerHeight,
-      vw = document.documentElement.clientWidth;
+    const vh = innerHeight;
     /* all reads first, then the writes */
     const at = heads.map((h) => pageTop(h.sec) - y);
     const pages = turns.map((el) => {
       const next = under(el);
-      return { el, next, left: pageTop(el) + el.offsetHeight - y - vh, top: next ? pageTop(next) - y : 0 };
+      const stage = $<HTMLElement>(":scope > .stage", el) ?? el;
+      return { el, next, stage, w: stage.clientWidth, h: stage.clientHeight, left: pageTop(el) + el.offsetHeight - y - vh, top: next ? pageTop(next) - y : 0 };
     });
     heads.forEach((h, i) => {
       if (at[i] < vh && at[i] > -vh * 8) h.seek(clamp((vh * 0.9 - at[i]) / (vh * 0.7)));
     });
-    for (const p of pages) turnPage(p.el, $(":scope > .stage", p.el) ?? p.el, p.next, p.left, p.top, vw, vh);
+    for (const p of pages) turnPage(p.el, p.stage, p.next, p.left, p.top, p.w, p.h, vh);
   });
 
   return () => {

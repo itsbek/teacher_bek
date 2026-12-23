@@ -53,8 +53,8 @@ html.rm .cover>.stage{overflow:clip}
 /* ═══ page turn: paper, not a hinge (lib/notebook/peel.ts cuts the page along a fold and lays the back over it) ═══ */
 .turns .stage,.cover.turns .hero.stage{transform:none!important;will-change:clip-path}
 .turns .stage::after,.cover.turns .hero.stage::after{display:none!important}
-.peel{position:absolute;display:none;transform-origin:100% 0;pointer-events:none;z-index:40;filter:drop-shadow(-8px 6px 12px rgb(0 0 0/calc(.12 + var(--pk,0) * .16)))}
-.peel-back{position:absolute;inset:0;background-color:#EFE9DC;background-image:linear-gradient(to left,rgb(0 0 0/.2) 0,rgb(0 0 0/.05) 2.5%,rgb(255 255 255/calc(.25 + var(--pk,0) * .35)) 12%,rgb(255 255 255/0) 38%,rgb(0 0 0/.04) 80%,rgb(0 0 0/.08) 100%)}
+.peel{position:absolute;left:0;top:0;display:none;transform-origin:100% 0;pointer-events:none;z-index:40;filter:drop-shadow(-8px 6px 12px rgb(0 0 0/calc(.12 + var(--pk,0) * .16)))}
+.peel-back{position:absolute;inset:0;background-color:#EFE9DC;background-repeat:no-repeat;background-position:100% 0;background-image:linear-gradient(to left,rgb(0 0 0/.2) 0,rgb(0 0 0/.05) 2.5%,rgb(255 255 255/calc(.25 + var(--pk,0) * .35)) 12%,rgb(255 255 255/0) 38%,rgb(0 0 0/.04) 80%,rgb(0 0 0/.08) 100%)}
 html.rm .peel{display:none!important}
 
 /* ═══ tape: real masking tape, visible on cream paper (warm tan, a little see-through, torn ends, a soft shadow) ═══ */

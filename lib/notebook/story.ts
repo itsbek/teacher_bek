@@ -48,7 +48,7 @@ export function mountStory(B: Core, S: StoryStrings): () => void {
   /* everything the frame needs to know about the layout, read once */
   let vw = innerWidth,
     vh = innerHeight;
-  let geo: { top: number; h: number }[] = [];
+  let geo: { top: number; h: number; pw: number; ph: number }[] = [];
   let written: PageHead[] = [];
   let nbAt: [number, number] = [0, 0];
   let whyAt: [number, number] = [0, 0];
@@ -59,7 +59,7 @@ export function mountStory(B: Core, S: StoryStrings): () => void {
     own.build();
     written = heads.build();
     table.measure();
-    geo = secs.map((el) => ({ top: pageTop(el), h: el.offsetHeight }));
+    geo = secs.map((el, i) => ({ top: pageTop(el), h: el.offsetHeight, pw: stages[i].clientWidth, ph: stages[i].clientHeight }));
     const a = book.el.getBoundingClientRect(),
       b = stages[1].getBoundingClientRect(),
       w = why.getBoundingClientRect();
@@ -146,7 +146,7 @@ export function mountStory(B: Core, S: StoryStrings): () => void {
         const at = g.top - y;
         if (at <= vh * 0.5) page = i;
         /* pinned pages turn; the last two simply scroll */
-        if (i < TURNS) turnPage(secs[i], stages[i], secs[i + 1], at + g.h - vh, geo[i + 1].top - y, vw, vh);
+        if (i < TURNS) turnPage(secs[i], stages[i], secs[i + 1], at + g.h - vh, geo[i + 1].top - y, g.pw, g.ph, vh);
         const near = at < vh * 1.3 && at + g.h > -vh * 0.2;
         secs[i].classList.toggle("onscreen", near);
         if (near) scene[id]?.(clamp(-at / Math.max(1, g.h - vh)), secs[i]);

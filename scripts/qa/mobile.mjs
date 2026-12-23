@@ -1,7 +1,7 @@
 /* Mobile / tablet QA against a running server:  npm run qa:mobile
    BASE_URL   server to test (default http://localhost:3000)
    --viewports=390x844,1440x900   --pages=home,classes,approach,students   --locales=en,vi
-   --checks=overflow,clip,text,tap,swipe,menu,chat,bar,idle,cls,resize
+   --checks=overflow,clip,text,tap,swipe,menu,chat,bar,turn,idle,cls,resize
    --cpu=4 (throttle for idle)    --jobs=12   --out=qa-screenshots    --no-shots    --strict (skipped also fails)
    Nothing leaves the machine: other origins are blocked and /api/** is mocked. Exit code 1 on any failure. */
 import { chromium } from "playwright";
@@ -34,7 +34,7 @@ const PATHS = { home: "", classes: "/classes", approach: "/approach", students: 
 const VIEWPORTS = list("viewports", ALL_VIEWPORTS);
 const PAGES = list("pages", Object.keys(PATHS));
 const LOCALES = list("locales", ["en", "vi"]);
-const CHECKS = list("checks", ["overflow", "clip", "text", "tap", "swipe", "menu", "chat", "bar", "idle", "cls", "resize"]);
+const CHECKS = list("checks", ["overflow", "clip", "text", "tap", "swipe", "menu", "chat", "bar", "turn", "idle", "cls", "resize"]);
 const CPU = Number(args.cpu || 4);
 const JOBS = Number(args.jobs || Math.min(12, availableParallelism()));
 const OUT = path.resolve(String(args.out || "qa-screenshots"));
@@ -478,6 +478,55 @@ async function barJob(vp, pageName) {
   await context.close();
 }
 
+/* desktop page turns: mid-turn, the curled paper must lie exactly on the fold and be shaded once, not in stripes */
+async function turnJob(vp, pageName) {
+  const { page, context, touch } = await open(vp, `/${LOCALES[0]}${PATHS[pageName]}`);
+  if (touch) {
+    cell("turn", vp);
+    return context.close();
+  }
+  await page.waitForTimeout(800);
+  const n = await page.evaluate(() => document.querySelectorAll("main > .turns").length);
+  if (!n) skip("turn", vp, `${pageName}: no turning pages`);
+  for (let i = 0; i < n; i++)
+    for (const at of [0.25, -0.05, -0.3]) {
+      const r = await page.evaluate(
+        async ([i, at]) => {
+          const sec = document.querySelectorAll("main > .turns")[i];
+          let y = 0;
+          for (let e = sec; e; e = e.offsetParent) y += e.offsetTop;
+          scrollTo(0, y + sec.offsetHeight - innerHeight - at * innerHeight);
+          await new Promise((r) => setTimeout(r, 700));
+          const flap = sec.querySelector(".peel");
+          const name = `${sec.id || sec.className.split(" ")[0]} at ${at}`;
+          if (!flap || getComputedStyle(flap).display === "none") return { name, off: null };
+          const cs = getComputedStyle(flap);
+          const [ox, oy] = cs.transformOrigin.split(" ").map(parseFloat);
+          const m = new DOMMatrix(cs.transform);
+          const map = (x, y) => {
+            const p = m.transformPoint(new DOMPoint(x - ox, y - oy));
+            return [p.x + ox + flap.offsetLeft, p.y + oy + flap.offsetTop];
+          };
+          const poly = [...flap.parentElement.style.clipPath.matchAll(/(-?[\d.]+)(?:px)? (-?[\d.]+)(?:px)?/g)].map((q) => [+q[1], +q[2]]);
+          const [T, B] = [poly[1], poly[2]];
+          const len = Math.hypot(B[0] - T[0], B[1] - T[1]);
+          const dist = ([x, y]) => Math.abs((B[0] - T[0]) * (y - T[1]) - (B[1] - T[1]) * (x - T[0])) / len;
+          const w = flap.offsetWidth;
+          const bg = getComputedStyle(flap.firstElementChild);
+          const start = map(w, 0);
+          return { name, off: Math.max(dist(start), dist(map(w, len)), start[1] - T[1]), repeat: bg.backgroundRepeat, pos: bg.backgroundPosition };
+        },
+        [i, at],
+      );
+      if (r.off === null) {
+        if (at !== 0.25) fail("turn", vp, `${pageName}: ${r.name}: no curled paper mid-turn`);
+      } else if (r.off > 2) fail("turn", vp, `${pageName}: ${r.name}: the paper is ${Math.round(r.off)}px off the fold`);
+      else if (r.repeat !== "no-repeat" || !r.pos.startsWith("100%")) fail("turn", vp, `${pageName}: ${r.name}: shading repeats or is not on the fold (${r.repeat}, ${r.pos})`);
+      else pass("turn", vp);
+    }
+  await context.close();
+}
+
 /* summed layout shift over a full scroll */
 async function clsJob(vp, pageName) {
   const init = () => {
@@ -665,6 +714,7 @@ for (const vp of VIEWPORTS) {
     for (const p of PAGES.filter((p) => SWIPES[p])) parallel.push(["swipe", vp, () => swipeJob(vp, p)]);
   if (has("menu")) for (const l of LOCALES) parallel.push(["menu", vp, () => menuJob(vp, l)]);
   if (has("bar")) for (const p of ["home", "classes"].filter((p) => PAGES.includes(p))) parallel.push(["bar", vp, () => barJob(vp, p)]);
+  if (has("turn")) for (const p of ["home", "classes", "approach"].filter((p) => PAGES.includes(p))) parallel.push(["turn", vp, () => turnJob(vp, p)]);
   if (has("chat")) parallel.push(["chat", vp, () => chatJob(vp)]);
   if (has("cls")) for (const p of PAGES) parallel.push(["cls", vp, () => clsJob(vp, p)]);
   if (has("resize") && PAGES.includes("home")) parallel.push(["resize", vp, () => resizeJob(vp)]);

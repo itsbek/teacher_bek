@@ -7,7 +7,7 @@ Audited 2026-12-23 · branch `v4-ask-me-why` @ `72c456f` · mobile and tablet fi
 1. Take a task whose dependencies are all `done`. Set its status to `wip (<agent>, <date>)` before editing.
 2. Status values: `todo` · `wip` · `done` · `blocked (<why>)`.
 3. Before `done`: run `npm run type-check && npm run lint && npm run build`, then the task's **Verify** step on the viewports below. Add a line to the **Results log** with measured numbers. If something fails, log it and don't mark it done.
-4. One task per commit, once the owner asks for commits. The 2026-12-24 round is uncommitted in the working tree.
+4. One task per commit, once the owner asks for commits. The 2026-12-24 round is in pull request #6.
 5. Every copy change goes into both `messages/en.json` and `messages/vi.json`. Check layouts in **vi**: it is longer and has stacked accents.
 6. Keep working: language switch, menu, chat lead form, student form, `html.rm` (reduced motion), SEO markup.
 7. `CLAUDE.md` describes the real stack: Next 15, React 19, next-intl, plain CSS in `styles/`, vanilla TS in `lib/notebook/` and Lenis. There is no Tailwind, GSAP, Framer or theme toggle, and the only locales are en and vi.
@@ -110,13 +110,14 @@ If T3.1 is approved before T2.2–T2.4 start, build those three on its normal-fl
 | Date | Task | Agent | Commit | Viewports | Result (measured) |
 |---|---|---|---|---|---|
 | 2026-12-23 | Audit | Opus | – | all except 1440×900 | Baseline above. No application code changed. Type-check and build pass; lint gives 1 warning (`lib/telegram/api.ts:34`). |
-| 2026-12-24 | T0.1, T4.4 (drawings) | Haiku | uncommitted | – | CLAUDE.md rewritten from the code; 5 unused drawings removed. |
-| 2026-12-24 | T0.2, T4.5 | Sonnet | uncommitted | all | `npm run qa:mobile`: 11 checks, 6 viewports, en and vi, 64s. First full run 96 failures, now **0**. Added to CI, not yet run on GitHub. |
-| 2026-12-24 | T0.5, T0.6 (CSS), T0.8, T2.7, T3.5 | Sonnet | uncommitted | all | Whole menu reachable everywhere. Targets ≥44px on touch. Desktop veil: next page starts at 289ms; no veil on touch. |
-| 2026-12-24 | T0.3, T0.9, T3.4 (bar) | Sonnet | uncommitted | all | After-send buttons 52px. Chat completes with mocked APIs; the on-screen keyboard was only simulated. |
-| 2026-12-24 | T0.4, T0.7, T2.4, T2.8 (inner pages) | Sonnet | uncommitted | all touch | Classes, Approach and Students have a touch edition. |
-| 2026-12-24 | T0.4, T0.6 (core), T1.1–T1.7, T2.1–T2.6, T2.8, T3.1–T3.4, T4.3 | Opus | uncommitted | all | See the table below. Type-check, lint (1 old warning) and build pass. |
-| 2026-12-24 | T4.4, owner answers | Opus | uncommitted | all | Ages 14 and 15 merged into one page (8 pages now): home at 390 is 11,702px, 13.9 screens; at 820, 12.2. Search focus is Phú Nhuận. README rewritten. Deleted 4 obsolete root docs, 7 duplicate photos and 1 unused icon, then, with owner approval, `design/`, `docs/audits/`, `REVAMP_PLAN.md`, `design.md`, `audit.md` and the February redesign plan (all in git history at `72c456f`). Cards no longer play while only peeking in. `qa:mobile`: 0 failures. |
+| 2026-12-24 | T0.1, T4.4 (drawings) | Haiku | PR #6 | – | CLAUDE.md rewritten from the code; 5 unused drawings removed. |
+| 2026-12-24 | T0.2, T4.5 | Sonnet | PR #6 | all | `npm run qa:mobile`: 11 checks, 6 viewports, en and vi, 64s. First full run 96 failures, now **0**. Added to CI, not yet run on GitHub. |
+| 2026-12-24 | T0.5, T0.6 (CSS), T0.8, T2.7, T3.5 | Sonnet | PR #6 | all | Whole menu reachable everywhere. Targets ≥44px on touch. Desktop veil: next page starts at 289ms; no veil on touch. |
+| 2026-12-24 | T0.3, T0.9, T3.4 (bar) | Sonnet | PR #6 | all | After-send buttons 52px. Chat completes with mocked APIs; the on-screen keyboard was only simulated. |
+| 2026-12-24 | T0.4, T0.7, T2.4, T2.8 (inner pages) | Sonnet | PR #6 | all touch | Classes, Approach and Students have a touch edition. |
+| 2026-12-24 | T0.4, T0.6 (core), T1.1–T1.7, T2.1–T2.6, T2.8, T3.1–T3.4, T4.3 | Opus | PR #6 | all | See the table below. Type-check, lint (1 old warning) and build pass. |
+| 2026-12-24 | T4.4, owner answers | Opus | PR #6 | all | Ages 14 and 15 merged into one page (8 pages now): home at 390 is 11,702px, 13.9 screens; at 820, 12.2. Search focus is Phú Nhuận. README rewritten. Deleted 4 obsolete root docs, 7 duplicate photos and 1 unused icon, then, with owner approval, `design/`, `docs/audits/`, `REVAMP_PLAN.md`, `design.md`, `audit.md` and the February redesign plan (all in git history at `72c456f`). Cards no longer play while only peeking in. `qa:mobile`: 0 failures. |
+| 2026-12-24 | T1.6 (regression fix) | Opus | PR #6 | desktop | The T1.6 rewrite broke the page turn on desktop: the curled paper sat off the fold and its shading repeated in stripes. Fixed, and compared side by side with `72c456f` at 1280×665 and 1728×1000 on all 9 turning pages. New `turn` check in `qa:mobile`: 27 failures on the broken build, 0 now. |
 
 ### Before and after, 2026-12-24
 

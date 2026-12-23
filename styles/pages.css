@@ -90,7 +90,7 @@
 .a-mark svg{height:100%;overflow:visible}
 .a-mark .am-p{fill:none;stroke:var(--sky);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--am,0));opacity:clamp(0,calc(var(--am,0) * 400),1)}
 .a-mark .am-d{fill:var(--sun);transform-box:view-box;transform-origin:33px 78px;transform:scale(var(--ad,0))}
-.a-hero>*:not(.a-mark):not(.pgno){position:relative}
+.a-hero>*:not(.a-mark,.pgno,.peel,.pghead){position:relative}
 .why-word{color:var(--blue);font-weight:300;font-stretch:125%}
 .a-cue{color:var(--blue)}
 

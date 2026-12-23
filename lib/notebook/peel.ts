@@ -32,7 +32,7 @@ function flapFor(stage: HTMLElement): Flap {
 
 type Pt = [number, number];
 
-/** W, H: the size of the page (the screen), measured by the caller so nothing is read back mid-frame */
+/** W, H: the size of the page itself, measured by the caller so nothing is read back mid-frame */
 export function peel(stage: HTMLElement, p: number, W: number, H: number): void {
   const f = flapFor(stage);
   const k = Math.round(p * 1000) / 1000;
@@ -69,7 +69,8 @@ export function peel(stage: HTMLElement, p: number, W: number, H: number): void 
   });
   const vMin = Math.min(0, ...loc.map((q) => q[1]));
   const U = Math.max(1, ...loc.map((q) => q[0]));
-  // the flap keeps one size and only moves (transform): its right edge lies on the fold.
+  // the flap keeps one size and only moves (transform, from the page's top left corner: see .peel): its right edge
+  // lies on the fold, and the shading is as wide as the paper that shows (U), against that edge
   const w = Math.ceil(Math.hypot(W, H)),
     st = f.wrap.style;
   if (f.size !== w) {
@@ -107,10 +108,11 @@ export function holdUnder(under: HTMLElement | null, top: number): void {
   under.style.translate = want ? `0 ${want.toFixed(1)}px` : "";
 }
 
-/** One turning page. `left`: how far its bottom edge is below the bottom of the screen; `next`: top of the page below */
-export function turnPage(el: HTMLElement, stage: HTMLElement, under: HTMLElement | null, left: number, next: number, W: number, H: number): void {
-  const reach = H * 0.55;
-  const to = left >= reach ? 0 : left <= -H ? 1 : settle(clamp(1 - left / reach));
+/** One turning page. `left`: how far its bottom edge is below the bottom of the screen; `next`: top of the page below;
+    W, H: size of the page; vh: height of the screen */
+export function turnPage(el: HTMLElement, stage: HTMLElement, under: HTMLElement | null, left: number, next: number, W: number, H: number, vh: number): void {
+  const reach = vh * 0.55;
+  const to = left >= reach ? 0 : left <= -vh ? 1 : settle(clamp(1 - left / reach));
   peel(stage, to, W, H);
   holdUnder(under, to > 0 && to < 1 ? next : 0);
   el.classList.toggle("gone", to > 0.995);
