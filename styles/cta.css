@@ -1,0 +1,20 @@
+/* ═══ The chat's small fixes, and the touch edition's bottom slip (components/site/TouchCta.tsx) ═══ */
+
+/* age chips: "5 tuổi" stays on one line at 360px */
+.chips.ages{grid-template-columns:repeat(auto-fill,minmax(72px,1fr))}
+.chips.ages .chip-o{padding-inline:4px;white-space:nowrap}
+
+/* a slip of notebook paper with a torn end, held by a piece of tape. Anchored left: page numbers live on the right */
+.tcta,.tcta-first{display:none}
+html.touch .tcta-first{display:block;position:absolute;top:0;left:0;width:1px;height:70vh;height:70svh;pointer-events:none;visibility:hidden}
+html.touch .tcta{display:flex;position:fixed;z-index:40;left:max(12px,env(safe-area-inset-left));bottom:calc(10px + env(safe-area-inset-bottom));filter:drop-shadow(0 1px 1px rgb(0 0 0/.18)) drop-shadow(0 8px 14px rgb(0 0 0/.14));rotate:-.7deg;opacity:0;visibility:hidden;transform:translateY(calc(100% + 24px + env(safe-area-inset-bottom)));transition:transform .45s var(--release),opacity .25s,visibility 0s .45s}
+html.touch .tcta.on{opacity:1;visibility:visible;transform:none;transition:transform .5s var(--release),opacity .25s}
+.tcta::before{content:"";position:absolute;left:-10px;top:-7px;width:44px;height:16px;rotate:-32deg;background:rgb(240 232 200/.85);z-index:1;pointer-events:none}
+.tcta a{display:inline-flex;align-items:center;gap:8px;min-height:48px;text-decoration:none;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.tcta a:active{filter:brightness(.92)}
+.tcta a:focus-visible{outline-offset:-4px;border-radius:0}
+.tcta-msg{padding:0 16px 0 18px;background:var(--blue);color:#fff;font:600 15px/1 var(--sans)}
+.tcta .tcta-msg:focus-visible{outline-color:#fff}
+.tcta-msg svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.tcta-zalo{justify-content:center;min-width:76px;padding:0 24px 0 18px;background:#FFFDF8;color:#2B47B5;font:400 21px/1.2 var(--hand);border-left:2px dashed rgb(43 71 181/.35);
+  clip-path:polygon(0 0,100% 0,calc(100% - 6px) 17%,100% 33%,calc(100% - 6px) 50%,100% 67%,calc(100% - 6px) 83%,100% 100%,0 100%)}

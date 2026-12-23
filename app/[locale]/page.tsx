@@ -9,7 +9,7 @@ import { breadcrumbNode, organizationNode, personNode, websiteNode } from "@/com
 import { Mark } from "@/components/notebook/Mark";
 import { StoryRuntime } from "@/components/notebook/StoryRuntime";
 import { NOTEBOOK } from "@/lib/notebook/content";
-import type { StoryStrings } from "@/lib/notebook/story";
+import type { StoryStrings } from "@/lib/notebook/scenes/ctx";
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -116,6 +116,9 @@ export default async function Page({ params }: Props) {
             </h1>
             <div className="hero-foot">
               <p className="t-voice">{t("cover.voice")}</p>
+              <a className="btn mag hero-cta" href="#talk" data-cur="say hi">
+                {t("cover.cta")}
+              </a>
               <p className="t-hand hero-hint">{t.rich("cover.hint", rich)}</p>
             </div>
           </section>
@@ -273,7 +276,8 @@ export default async function Page({ params }: Props) {
                   <NoteMark id="wood" n={5} label={noteLabel("wood")} />
                 </h2>
                 <p className="t-voice">{t.rich("six.task", { ...rich, task: N.task })}</p>
-                <p className="t-hand">{t("six.hint")}</p>
+                <p className="t-hand"><span className="mouse-only">{t("six.hint")}</span>
+                  <span className="touch-only">{t("six.hintTouch")}</span></p>
               </div>
               <div className="panel p1">
                 <div>
@@ -311,36 +315,33 @@ export default async function Page({ params }: Props) {
                   <p className="spoken t-hand" id="spoken" />
                 </div>
               </div>
-            </div>
-          </div>
-        </section>
-
-        {/* 7 · DISTANCE — two sentences, one 'have' */}
-        <section className="pin keys paper under turns" id="dist" data-tone="light" data-age="15">
-          <div className="stage">
-            <div className="k-head">
-              <p className="t-label">{t("dist.label")}</p>
-              <h2 className="t-l">{t("dist.heading")}</h2>
-            </div>
-            <div className="k-pair">
-              <div className="k-s ka">
-                <div className="k-ill" />
-                <p className="k-en">{N.keys.a}</p>
-                {timeline(false)}
-                <p className="k-mean t-voice">{t("dist.meanA")}</p>
+              {/* a year later: two sentences, one 'have' */}
+              <div className="panel p4">
+                <div className="k-head">
+                  <p className="who t-label">{t("dist.label")}</p>
+                  <h3 className="pv pv0">{t("dist.heading")}</h3>
+                </div>
+              <div className="k-pair">
+                <div className="k-s ka">
+                  <div className="k-ill" />
+                  <p className="k-en">{N.keys.a}</p>
+                  {timeline(false)}
+                  <p className="k-mean t-voice">{t("dist.meanA")}</p>
+                </div>
+                <div className="k-s kb">
+                  <div className="k-ill" />
+                  <p className="k-en">
+                    {N.keys.bBefore}
+                    <b>{N.keys.bHave}</b>
+                    {N.keys.bAfter}
+                  </p>
+                  {timeline(true)}
+                  <p className="k-mean t-voice">{t("dist.meanB")}</p>
+                </div>
               </div>
-              <div className="k-s kb">
-                <div className="k-ill" />
-                <p className="k-en">
-                  {N.keys.bBefore}
-                  <b>{N.keys.bHave}</b>
-                  {N.keys.bAfter}
-                </p>
-                {timeline(true)}
-                <p className="k-mean t-voice">{t("dist.meanB")}</p>
+              <p className="k-why t-voice">{t.rich("dist.why", rich)}</p>
               </div>
             </div>
-            <p className="k-why t-voice">{t.rich("dist.why", rich)}</p>
           </div>
         </section>
 

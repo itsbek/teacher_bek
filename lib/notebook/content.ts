@@ -61,7 +61,6 @@ export const NOTEBOOK = {
     turn: ["a / an / the", "casual", 0.45],
     wrong: ["Past simple", "casual", 0.35],
     six: ["My room", "casual", 0.25],
-    dist: ["Present perfect", "cursive", 0.2],
     own: ["Free writing", "cursive", 0.12],
   },
   question: "Tell me about your week.",

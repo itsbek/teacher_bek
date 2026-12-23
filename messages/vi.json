@@ -1,6 +1,10 @@
 {
   "site": {
     "skipLink": "Chuyển đến nội dung",
+    "bar": {
+      "label": "Liên hệ nhanh",
+      "message": "Nhắn thầy Bek"
+    },
     "brand": "Thầy Bek",
     "homeLabel": "Teacher Bek, trang chủ",
     "navLabel": "Chính",
@@ -133,7 +137,8 @@
       "why": "why",
       "voice": "Mình dạy trẻ em và thanh thiếu niên. Trang này theo chân một bạn nhỏ, từ năm tuổi đến mười bảy tuổi.",
       "hint": "nắm lấy chữ <b>why</b> và kéo →",
-      "whyAria": "Kéo chữ why để mở cuốn vở"
+      "whyAria": "Kéo chữ why để mở cuốn vở",
+      "cta": "Học thử tuần đầu miễn phí"
     },
     "wall": {
       "label": "6 tuổi",
@@ -175,6 +180,7 @@
       "heading": "Cùng một bài. Ba bạn. <open>Ba lối vào.</open>",
       "task": "Bài tập: <b>{task}</b> (Hãy tả căn phòng của bạn.)",
       "hint": "cuộn tiếp →",
+      "hintTouch": "vuốt các thẻ sang →",
       "who1": "Bạn thích vẽ",
       "pv0": "Vẽ xấu cũng được. Rồi kể mình nghe tất cả những chỗ mình sẽ hiểu sai.",
       "who2": "Bạn ít nói",

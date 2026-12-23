@@ -1,0 +1,168 @@
+/* ═══ The touch edition of the story page (html.touch: phones, tablets, narrow windows). Loaded last. ═══
+   Pages are sheets of paper: each sticks when its last line is on screen and the next one is laid over it.
+   Native scrolling, nothing pinned or scrubbed. Behaviour: lib/notebook/story-touch.ts.
+   phone <600 · tablet 600–1023 · iPad landscape is wider but still touch · short = height ≤500 */
+
+.touch-only,html.touch .mouse-only{display:none}
+html.touch .touch-only{display:inline}
+/* tilted sheets and cards must not widen the page (clip keeps sticky working) */
+html.touch main{overflow-x:clip}
+/* no live filters, no wobble: both repaint on every frame */
+html.touch .ill,html.touch .pghead{filter:none!important;animation:none!important}
+
+/* ── sheets ── */
+html.touch:has(#hero) main{--pt:calc(var(--hdr,72px) + 60px);--shade:0 -14px 34px -12px rgb(40 30 10/.28)}
+html.touch #cover,html.touch #cover~.paper{position:sticky;top:var(--stick,0px);z-index:1;height:auto;margin:0;padding:0;pointer-events:auto}
+html.touch #cover~.paper{box-shadow:var(--shade);background-color:var(--nb-paper)!important;background-image:var(--paper-img)!important}
+html.touch #cover~#room{position:relative;top:auto}
+html.touch #cover~.door-wrap{z-index:1;background-color:var(--nb-paper);background-image:var(--paper-img)}
+html.touch #cover .stage,html.touch #cover~.pin>.stage{position:relative;height:auto;min-height:100lvh;overflow:clip;background:none;visibility:visible}
+html.touch .covered{visibility:hidden}
+html.touch #cover~.pin>.stage{display:grid;grid-template-columns:minmax(0,1fr);align-content:center;justify-items:stretch;gap:clamp(18px,3.2svh,40px);padding:var(--pt) var(--m) 76px}
+html.touch #cover~.paper .pghead{top:calc(var(--hdr,72px) + 12px)}
+/* a new sheet lands a little crooked and settles. Runs on the compositor; browsers without it get a straight sheet */
+@supports (animation-timeline:view()){
+  html.touch:not(.rm) #cover~.pin,html.touch:not(.rm) #about{animation:lay linear both;animation-timeline:view();animation-range:entry 0% entry 70%;transform-origin:50% 0}
+  html.touch:not(.rm) #cover~.pin:nth-child(odd){--lay:-2deg}
+  @keyframes lay{from{rotate:var(--lay,2deg)}to{rotate:0deg}}
+}
+
+/* ── type ── */
+html.touch #cover~* .t-l{font-size:clamp(36px,min(9.6vw,12svh),88px);max-width:14ch}
+html.touch #cover~* .t-voice{font-size:clamp(20px,2.9vw,28px)}
+html.touch #cover~* .t-hand{font-size:clamp(20px,3vw,28px)}
+
+/* ── the cover ── */
+html.touch #cover .stage{display:flex;flex-direction:column;justify-content:flex-start;gap:clamp(16px,3svh,36px);padding:calc(var(--hdr,72px) + 20px) var(--m) calc(28px + 100lvh - 100svh) calc(var(--m) + 14px);
+  background:#F4F1EA url("/images/paper-grain.png")}
+html.touch .hero-h{font-size:clamp(40px,min(13.2vw,12svh),132px);margin:auto 0}
+html.touch .hero-eyebrow{margin:0;font-size:13px}
+html.touch .hx{transform:none;opacity:1;will-change:auto}
+html.touch .why{touch-action:pan-y;padding:.08em .1em .08em 0;margin:-.08em 0}
+html.touch .hero-foot{margin:0;display:grid;justify-items:start;gap:18px}
+html.touch .hero-foot .t-voice{font-size:clamp(20px,2.9vw,30px);max-width:32ch}
+html.touch .hero-hint{font-size:clamp(20px,3vw,28px);order:-1;white-space:normal}
+
+/* ── age 6 · the notebook, then the silence ── */
+html.touch .wall .stage{padding-bottom:0!important}
+html.touch .wall-copy{gap:12px}
+html.touch .wall-lines{gap:4px}
+html.touch .wall-lines li{opacity:1;transform:none}
+html.touch .wall .nb-wrap{position:relative;inset:auto;width:100%;height:clamp(330px,56svh,680px);margin:44px 0 64px}
+html.touch #cover~#wall .nb-wrap .pghead{top:-40px;left:2%;right:auto}
+html.touch .wall .nb-count{right:0;bottom:-34px;display:flex;align-items:baseline;gap:10px;padding:8px 14px}
+html.touch .nb-count .t-label{font-size:13px}
+html.touch .nb-count b{font-size:32px}
+html.touch .blot{display:none}
+html.touch .hes{position:relative;inset:auto;opacity:1;min-height:80svh;margin:0 calc(var(--m) * -1);background:#000;display:grid;place-content:center;padding:0 var(--m)}
+html.touch .hes-ask{top:calc(var(--hdr,72px) + 24px)}
+html.touch .hes-line{font-size:clamp(36px,9vw,88px)}
+html.touch .hes-cap{bottom:96px;font-size:13px}
+html.touch .wall .pgno{color:#AEAEB2}
+
+/* ── age 9 · the desk ── */
+html.touch .test-head{display:grid;gap:12px}
+html.touch .test-q{font-size:clamp(34px,min(9.4vw,12svh),84px);max-width:12ch}
+html.touch .bag.desk{width:min(600px,92vw,calc(78svh * 320 / 290));margin:0 auto;translate:none;opacity:1}
+html.touch .desk .tag{touch-action:pan-y;min-height:max(44px,calc(46px * var(--tk,1)));width:calc(62px * var(--tk,1));font-size:max(13px,calc(12.5px * var(--tk,1)))!important;line-height:1!important;padding:2px!important;transition:scale .15s}
+html.touch .desk .tag:active{scale:1.08}
+html.touch .tag.off{pointer-events:none}
+html.touch .test-foot .cap{font-size:15px!important}
+
+/* ── age 11 · the door ── */
+html.touch .turn-copy{position:relative;inset:auto;opacity:1}
+html.touch .door3d,html.touch .explain{grid-column:1;grid-row:2}
+html.touch .door3d{justify-self:center;width:min(66vw,400px);height:auto;aspect-ratio:3/4.4;max-height:70svh;margin:0;translate:none;rotate:none;transform:none;opacity:calc(1 - var(--f,0) * 1.2)}
+html.touch .door-panel{transition:none;cursor:pointer}
+html.touch .opened .door3d{pointer-events:none}
+html.touch .rule{font-size:clamp(24px,6.6vw,44px)}
+html.touch .knob{left:auto;right:18px;bottom:16%;font-size:24px;padding:16px 22px}
+html.touch .explain{position:relative;inset:auto;padding:0;align-content:center}
+html.touch .explain .big{font-size:clamp(30px,min(8vw,9svh),68px);transform:none;max-width:17ch}
+html.touch .dogs{display:grid;grid-template-columns:repeat(2,minmax(0,150px));gap:10px 20px;justify-content:start}
+html.touch .dog svg{width:min(34vw,140px)!important}
+html.touch .dog{transition:scale .4s var(--pop),opacity .3s}
+html.touch .dog.chosen{transform:none;scale:1.08}
+
+/* ── age 12 · the gap ── */
+html.touch .sent{font-size:clamp(38px,min(11vw,15svh),104px)}
+html.touch .opts{gap:12px}
+html.touch .opt{touch-action:pan-y;font-size:clamp(20px,3vw,26px);padding:18px 26px}
+html.touch .opt:active{background:var(--sky)}
+
+/* ── ages 14 and 15 · three students and one lesson, four cards under one thumb ── */
+html.touch .panel{height:auto;display:grid}
+html.touch .panel.p0{padding:0;gap:16px;align-content:start}
+html.touch .track{width:auto;height:auto;transform:none;will-change:auto;margin:0 calc(var(--m) * -1);padding:16px var(--m) 30px;gap:18px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding:0 var(--m);scrollbar-width:none}
+html.touch .track::-webkit-scrollbar{display:none}
+html.touch .track .panel{flex:0 0 min(80vw,440px);scroll-snap-align:start;grid-template-columns:minmax(0,1fr);align-content:space-between;gap:22px;min-height:clamp(340px,52svh,520px);padding:26px 24px;background:#fff;box-shadow:0 16px 32px -20px rgb(0 0 0/.4),0 0 0 1px rgb(0 0 0/.06)}
+html.touch .track .p1{rotate:-.7deg}html.touch .track .p2{rotate:.6deg}html.touch .track .p3{rotate:-.4deg}
+html.touch .pv{font-size:clamp(28px,7.4vw,42px);max-width:none}
+html.touch .pill svg{max-height:34svh}
+html.touch .folded{width:100%}
+html.touch .folded .lies{font-size:21px!important;padding:20px 18px}
+html.touch .sw{width:100%;gap:18px}
+html.touch .sw .pill{width:120px}
+html.touch .spoken{font-size:20px!important}
+.cards-dots{display:flex;gap:10px;justify-content:center}
+.cards-dots i{width:9px;height:9px;border-radius:50%;background:var(--line);transition:background .3s,scale .3s var(--pop)}
+.cards-dots i.on{background:var(--blue);scale:1.35}
+
+/* the fourth card: a year later, one "have" */
+html.touch .p4 .pv{font-size:clamp(24px,6.2vw,34px)}
+html.touch .k-pair{grid-template-columns:minmax(0,1fr);gap:22px}
+html.touch .k-s{padding:0;gap:6px;background:none;box-shadow:none}
+html.touch .k-s::before,html.touch .k-ill{display:none}
+html.touch .k-en{font-size:clamp(26px,min(7vw,9svh),38px)}
+html.touch .p4 .t-voice{font-size:19px;line-height:1.35}
+html.touch .k-mean,html.touch .k-why{opacity:1;transform:none}
+
+/* ── age 17 · own words ── */
+html.touch .own .write{margin:12px 0}
+
+/* ── about, the room ── */
+html.touch #cover~#about,html.touch #cover~#room{padding:calc(var(--hdr,72px) + 40px) var(--m) 84px;min-height:100lvh}
+html.touch .about{grid-template-columns:minmax(0,1fr);gap:56px;align-content:center}
+html.touch .ab-art{width:min(66vw,400px,62svh);margin:20px auto 0}
+html.touch .room{grid-template-columns:minmax(0,1fr)}
+html.touch .room .ctas .btn{flex:1 1 auto;justify-content:center}
+
+/* tablets and iPad landscape: a spread, two pages side by side */
+@media (min-width:600px){
+  html.touch .dogs{grid-template-columns:repeat(4,minmax(0,150px))}
+  html.touch .dog svg{width:100%!important}
+  html.touch .about{grid-template-columns:5fr 6fr;gap:clamp(48px,8vw,110px)}
+  html.touch .ab-art{width:min(38vw,460px,62svh)}
+  html.touch .track .panel{flex-basis:min(44vw,440px)}
+  html.touch .hero-foot{grid-template-columns:1fr auto;align-items:end;width:100%}
+  html.touch .hero-hint{grid-column:1/-1}
+}
+@media (min-width:1024px){
+  html.touch .wall .stage{grid-template-columns:4fr 5fr;column-gap:48px;align-items:center}
+  html.touch .hes{grid-column:1/-1}
+  html.touch .wall .nb-wrap{height:min(76svh,760px)}
+  html.touch .room{grid-template-columns:7fr 5fr;align-items:start}
+  html.touch .room h2{grid-column:1/-1}
+  html.touch .track .panel{flex-basis:30vw}
+  html.touch .track .p4{flex-basis:44vw}
+}
+@media (max-height:500px){
+  html.touch:has(#hero) main{--pt:calc(var(--hdr,72px) + 28px)}
+  html.touch #cover~.paper .pghead{top:calc(var(--hdr,72px) + 2px)}
+  html.touch .door3d{width:min(460px,60vw);aspect-ratio:auto;height:250px;max-height:none}
+  html.touch .rule{font-size:24px}
+  html.touch #cover .stage{gap:10px;padding-top:calc(var(--hdr,72px) + 4px)}
+  html.touch .hero-h{font-size:38px}
+  html.touch .why{padding-block:.16em;margin-block:-.16em}
+  html.touch .hero-foot{gap:8px}
+  html.touch .track .pv{font-size:26px}
+  html.touch .track .k-en{font-size:26px}
+  html.touch .pill svg{max-height:150px}
+}
+
+/* reduced motion: every page finished and still */
+html.touch.rm :is(.hes-ask,.hes-cap){top:auto;bottom:auto}
+html.touch.rm .hes{gap:28px;padding:calc(var(--hdr,72px) + 20px) var(--m) 96px}
+html.touch.rm .door3d{display:none}
+html.touch.rm .track{display:flex}
+html.touch.rm .hx{opacity:1}

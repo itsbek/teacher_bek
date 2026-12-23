@@ -110,6 +110,24 @@ export function make(svg: SVGSVGElement, text: string, o: WriteOptions = {}): Wr
     return l * Math.abs(m ? m.a : s);
   });
   const T = W.reduce((a, b) => a + b, 0);
+  /* the pen's way along each stroke, sampled once when the stroke is first drawn */
+  const STEPS = 24;
+  const way: DOMPoint[][] = [];
+  const tip = (i: number, len: number): DOMPoint | null => {
+    if (!way[i]) {
+      const m = strokes[i].getCTM();
+      if (!m) return null;
+      way[i] = Array.from({ length: STEPS + 1 }, (_, n) => {
+        const pt = strokes[i].getPointAtLength((L[i] * n) / STEPS);
+        return new DOMPoint(pt.x, pt.y).matrixTransform(m);
+      });
+    }
+    const at = L[i] ? Math.min(STEPS, (len / L[i]) * STEPS) : 0;
+    const a = way[i][Math.floor(at)],
+      b = way[i][Math.ceil(at)],
+      f = at % 1;
+    return new DOMPoint(a.x + (b.x - a.x) * f, a.y + (b.y - a.y) * f);
+  };
 
   function set(k: number): DOMPoint | null {
     k = Math.max(0, Math.min(1, k));
@@ -129,9 +147,7 @@ export function make(svg: SVGSVGElement, text: string, o: WriteOptions = {}): Wr
         p.style.strokeDashoffset = (L[i] * (1 - t)).toFixed(2);
         p.style.visibility = "";
         p._d = 1 - t;
-        const pt = p.getPointAtLength(L[i] * t);
-        const m = p.getCTM();
-        pen = m ? new DOMPoint(pt.x, pt.y).matrixTransform(m) : null;
+        pen = tip(i, L[i] * t);
         left = 0;
       } else if (p._d !== 1) {
         p.style.strokeDashoffset = String(L[i]);
@@ -139,12 +155,7 @@ export function make(svg: SVGSVGElement, text: string, o: WriteOptions = {}): Wr
         p._d = 1;
       }
     }
-    if (!pen && k >= 1 && strokes.length) {
-      const p = strokes[strokes.length - 1];
-      const m = p.getCTM();
-      const pt = p.getPointAtLength(L[L.length - 1]);
-      pen = m ? new DOMPoint(pt.x, pt.y).matrixTransform(m) : null;
-    }
+    if (!pen && k >= 1 && strokes.length) pen = tip(strokes.length - 1, L[L.length - 1]);
     return pen;
   }
   const lines = line + 1;

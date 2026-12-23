@@ -2,7 +2,7 @@
    Ported from docs/v4/proto2/js/classes.js. The markup is rendered by app/[locale]/classes/page.tsx. */
 import type { Core } from "./core";
 import { INK } from "./ink";
-import { $$, need, clamp, release, settle } from "./util";
+import { $$, need, clamp, release, settle, setVar } from "./util";
 
 export interface ProgramText {
   ages: string;
@@ -45,6 +45,31 @@ export function mountClasses(B: Core, S: ClassesStrings): () => void {
     filled.push(el);
   };
 
+  const frames = new Set<number>();
+  /* touch: k goes 0 → 1 once, the first time `el` is seen */
+  const playOnce = (el: Element, amount: number, ms: number, fn: (k: number) => void): void => {
+    if (B.RM) return fn(1);
+    fn(0);
+    unhooks.push(
+      B.enter(
+        el,
+        () => {
+          let t0 = 0;
+          const f = (t: number): void => {
+            frames.delete(id);
+            t0 ||= t;
+            const k = clamp((t - t0) / ms);
+            fn(k);
+            if (k < 1) frames.add((id = requestAnimationFrame(f)));
+          };
+          let id = requestAnimationFrame(f);
+          frames.add(id);
+        },
+        amount,
+      ),
+    );
+  };
+
   /* hero underline */
   const u = need(".u-draw");
   void B.ready.then(() => {
@@ -61,7 +86,7 @@ export function mountClasses(B: Core, S: ClassesStrings): () => void {
   /* ruler + pencil */
   fill(need("#ruler"), INK.ruler());
   fill(need("#pencil"), INK.pen());
-  fill(need(".ruler-nums"), [5, 7, 9, 11, 13, 15, 17].map((n) => `<span>${n}</span>`).join(""));
+  fill(need(".ruler-nums"), [5, 7, 9, 11, 13, 15, 17].map((n) => `<span data-v="${n}">${n}</span>`).join(""));
 
   const r = need<HTMLInputElement>("#age2");
   const n = need("#dialN");
@@ -91,12 +116,57 @@ export function mountClasses(B: Core, S: ClassesStrings): () => void {
   };
   on(r, "input", set);
   set();
-  const rs = need(".ruler-ill svg", document);
+  const rs = need<SVGSVGElement>(".ruler-ill svg");
   const ruler = need(".ruler");
-  hook(() => {
-    const b = ruler.getBoundingClientRect();
-    rs.style.setProperty("--k", release(clamp((innerHeight - b.top) / (innerHeight * 0.6))).toFixed(3));
-  });
+  if (B.TOUCH) {
+    playOnce(ruler, 0.6, 700, (k) => setVar(rs, "--k", release(k).toFixed(3)));
+    /* sideways changes the age, up and down stays a scroll (touch-action: pan-y), a tap picks */
+    let start: { x: number; y: number } | null = null;
+    let sliding = false;
+    const pick = (v: number): void => {
+      if (v === +r.value) return;
+      r.value = String(v);
+      set();
+    };
+    const at = (x: number): void => {
+      const b = ruler.getBoundingClientRect();
+      pick(Math.round(5 + clamp(((x - b.left) / b.width - 0.05) / 0.9) * 12));
+    };
+    const end = (): void => {
+      start = null;
+      sliding = false;
+      ruler.classList.remove("sliding");
+    };
+    on(ruler, "pointerdown", (e) => {
+      start = { x: e.clientX, y: e.clientY };
+    });
+    on(ruler, "pointermove", (e) => {
+      if (!start) return;
+      if (!sliding) {
+        const dx = Math.abs(e.clientX - start.x);
+        if (dx < 6 || dx < Math.abs(e.clientY - start.y)) return;
+        sliding = true;
+        ruler.setPointerCapture(e.pointerId);
+        ruler.classList.add("sliding");
+      }
+      at(e.clientX);
+    });
+    on(ruler, "pointerup", (e) => {
+      if (start && !sliding && Math.hypot(e.clientX - start.x, e.clientY - start.y) < 10) {
+        const num = (e.target as Element).closest<HTMLElement>("[data-v]");
+        if (num) pick(Number(num.dataset.v));
+        else at(e.clientX);
+      }
+      end();
+    });
+    on(ruler, "pointercancel", end);
+  } else {
+    hook(() => {
+      const b = ruler.getBoundingClientRect();
+      if (b.bottom < 0 || b.top > innerHeight) return;
+      setVar(rs, "--k", release(clamp((innerHeight - b.top) / (innerHeight * 0.6))).toFixed(3));
+    });
+  }
 
   /* the drawn week, in Ho Chi Minh City time */
   const cal = need("#cal");
@@ -125,6 +195,11 @@ export function mountClasses(B: Core, S: ClassesStrings): () => void {
   }
   if (now.h >= H0 && now.h <= H1) s += `<line class="nowl" x1="${now.day * 100}" x2="${now.day * 100 + 100}" y1="${pct(now.h)}" y2="${pct(now.h)}"/>`;
   cal.insertAdjacentHTML("beforeend", s + "</svg>");
+  /* the hours written on the blocks, for small screens (shown by the touch styles) */
+  cal.insertAdjacentHTML(
+    "beforeend",
+    `<span class="cal-slot" style="--d:0;--n:5;top:${pct(19.5)}%">19:30–21:00</span><span class="cal-slot" style="--d:5;--n:2;top:${pct(14)}%">14:00–20:00</span>`,
+  );
 
   const slots: [number, number, number][] = [0, 1, 2, 3, 4].map((i): [number, number, number] => [i, 19.5, 21]).concat([
     [5, 14, 20],
@@ -147,50 +222,63 @@ export function mountClasses(B: Core, S: ClassesStrings): () => void {
   }
   fill(need("#now"), msg);
   const week = need("#week");
-  hook(() => {
-    const b = cal.getBoundingClientRect();
-    week.style.setProperty("--wk", settle(clamp((innerHeight - b.top) / (innerHeight * 0.9))).toFixed(3));
-  });
+  if (B.TOUCH) playOnce(cal, 0.4, 900, (k) => setVar(week, "--wk", release(k).toFixed(3)));
+  else
+    hook(() => {
+      const b = cal.getBoundingClientRect();
+      if (b.bottom < 0 || b.top > innerHeight) return;
+      setVar(week, "--wk", settle(clamp((innerHeight - b.top) / (innerHeight * 0.9))).toFixed(3));
+    });
 
   /* the ticket tears off */
   fill(need("#tkIll"), INK.ticket());
   const tk = need("#tk");
   const stub = need("#stub");
-  let sx = 0;
-  let sy = 0;
-  let dragging = false;
-  const tear = (): void => tk.classList.add("torn");
-  on(stub, "pointerdown", (e) => {
+  const tear = (): void => {
     if (tk.classList.contains("torn")) return;
-    dragging = true;
-    sx = e.clientX;
-    sy = e.clientY;
-    stub.setPointerCapture(e.pointerId);
-    stub.classList.add("dragging");
-  });
-  on(stub, "pointermove", (e) => {
-    if (!dragging) return;
-    const dx = e.clientX - sx;
-    const dy = Math.max(0, e.clientY - sy);
-    stub.style.setProperty("--tx", dx * 0.3 + "px");
-    stub.style.setProperty("--ty", dy * 0.6 + "px");
-    stub.style.setProperty("--tr", -dy * 0.12 + "deg");
-    if (dy > 120) {
+    tk.classList.add("torn");
+    /* the message button appears where the stub was; make sure it is on screen */
+    if (B.TOUCH) need(".tk-after", tk).scrollIntoView({ block: "nearest", behavior: B.RM ? "auto" : "smooth" });
+  };
+  if (B.TOUCH) {
+    /* touch: a tap tears. A swipe that starts here scrolls, and fires no click */
+    on(stub, "click", tear);
+  } else {
+    let sx = 0;
+    let sy = 0;
+    let dragging = false;
+    on(stub, "pointerdown", (e) => {
+      if (tk.classList.contains("torn")) return;
+      dragging = true;
+      sx = e.clientX;
+      sy = e.clientY;
+      stub.setPointerCapture(e.pointerId);
+      stub.classList.add("dragging");
+    });
+    on(stub, "pointermove", (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - sx;
+      const dy = Math.max(0, e.clientY - sy);
+      stub.style.setProperty("--tx", dx * 0.3 + "px");
+      stub.style.setProperty("--ty", dy * 0.6 + "px");
+      stub.style.setProperty("--tr", -dy * 0.12 + "deg");
+      if (dy > 120) {
+        dragging = false;
+        stub.classList.remove("dragging");
+        tear();
+      }
+    });
+    const rel = (): void => {
+      if (!dragging) return;
       dragging = false;
       stub.classList.remove("dragging");
-      tear();
-    }
-  });
-  const rel = (): void => {
-    if (!dragging) return;
-    dragging = false;
-    stub.classList.remove("dragging");
-    stub.style.setProperty("--tx", "0px");
-    stub.style.setProperty("--ty", "0px");
-    stub.style.setProperty("--tr", "0deg");
-  };
-  on(stub, "pointerup", rel);
-  on(stub, "pointercancel", rel);
+      stub.style.setProperty("--tx", "0px");
+      stub.style.setProperty("--ty", "0px");
+      stub.style.setProperty("--tr", "0deg");
+    };
+    on(stub, "pointerup", rel);
+    on(stub, "pointercancel", rel);
+  }
   on(need("#tearBtn"), "click", tear);
 
   B.watchIll();
@@ -198,6 +286,9 @@ export function mountClasses(B: Core, S: ClassesStrings): () => void {
     alive = false;
     ac.abort();
     unhooks.forEach((h) => h());
+    frames.forEach(cancelAnimationFrame);
+    frames.clear();
+    ruler.classList.remove("sliding");
     filled.forEach((el) => {
       el.innerHTML = "";
     });

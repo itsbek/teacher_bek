@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import Script from "next/script";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
+import { TouchCta } from "@/components/site/TouchCta";
 import { ErrorMonitor } from "@/components/monitoring/ErrorMonitor";
 import { Analytics } from "@/components/monitoring/Analytics";
 import { GA_ID } from "@/lib/analytics";
@@ -17,6 +18,9 @@ import "../../styles/brand.css";
 import "../../styles/pages.css";
 import "../../styles/story.css";
 import "../../styles/notebook.css";
+import "../../styles/cta.css";
+/* the touch edition (html.touch: phones, tablets, narrow windows) always comes last */
+import "../../styles/touch.css";
 
 const archivo = localFont({
   src: "../../public/fonts/archivo-vf.woff2",
@@ -53,12 +57,12 @@ const hand = localFont({
   variable: "--font-hand",
 });
 
-/* Runs before first paint (same as the prototype's head script): js / reduced motion / lite tier, the
+/* Runs before first paint (same as the prototype's head script): js / touch edition / reduced motion / lite tier, the
    arrival half of a cross-locale page transition, and the header-mark intro — home page only, once per visit. */
 const BOOT = `(function(){var d=document.documentElement,q=location.search,ss;try{ss=sessionStorage}catch(e){}
 var rm=matchMedia('(prefers-reduced-motion: reduce)').matches||/[?&]rm\\b/.test(q);
 var c=navigator.connection||{};var lite=/[?&]lite\\b/.test(q)||c.saveData||(navigator.deviceMemory||8)<=4||(navigator.hardwareConcurrency||8)<=4;
-d.classList.add('js');if(rm)d.classList.add('rm');if(lite)d.classList.add('lite');
+d.classList.add('js');if(matchMedia('(pointer:coarse),(max-width:1023px)').matches)d.classList.add('touch');if(rm)d.classList.add('rm');if(lite)d.classList.add('lite');
 var home=/^\\/((en|vi)\\/?)?$/.test(location.pathname);
 if(ss&&ss.getItem('bek-arrive')){ss.removeItem('bek-arrive');if(!rm)d.classList.add('arriving')}
 else if(home&&!rm&&!(ss&&ss.getItem('bek-loaded'))&&!/[?&]noload\\b/.test(q))d.classList.add('intro');})();`;
@@ -146,6 +150,7 @@ export default async function LocaleLayout({
         <Header locale={locale} />
         {children}
         <Footer locale={locale} />
+        <TouchCta label={t("bar.label")} message={t("bar.message")} zalo={t("footer.zalo")} />
         <Script id="ga-init" strategy="afterInteractive">
           {gaInit(locale)}
         </Script>

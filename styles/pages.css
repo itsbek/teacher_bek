@@ -13,11 +13,11 @@
 @media (min-width:1000px){.dial{grid-template-columns:6fr 5fr}}
 .dial-n{font-size:clamp(150px,26vw,400px);line-height:.8;letter-spacing:-.05em;font-variant-numeric:tabular-nums;font-stretch:var(--ds,62%);font-weight:var(--dw,800);transition:font-stretch .5s var(--release),font-weight .5s var(--release)}
 .dial-y{color:var(--blue);margin:4px 0 22px;transform:rotate(-2deg);width:fit-content}
-.ruler{position:relative;width:100%;max-width:640px}
-.ruler-ill svg{width:100%;height:auto;color:var(--ink);background:var(--sun-soft);border-radius:6px}
+.ruler{position:relative;width:100%;max-width:640px;margin-top:36px;touch-action:pan-y}
+.ruler-ill svg{width:100%;height:auto;color:var(--ink);border-radius:6px}
 .ruler-nums{display:flex;justify-content:space-between;padding:6px 4% 0;font:400 18px/1 var(--hand);color:var(--ink-2)}
-.pencil{position:absolute;top:-128px;left:calc(5% + var(--pp,0) * 90%);width:30px;transform:translateX(-50%) rotate(0deg);transition:left .25s var(--release);pointer-events:none;color:var(--blue)}
-.ruler-in{position:absolute;inset:-40px 0 -10px;width:100%;opacity:0;cursor:none;touch-action:none}
+.pencil{position:absolute;top:-92px;left:calc(5% + var(--pp,0) * 90%);width:21px;transform:translateX(-50%) rotate(0deg);transition:left .25s var(--release);pointer-events:none;color:var(--blue)}
+.ruler-in{position:absolute;inset:-40px 0 -10px;width:100%;opacity:0;cursor:none;touch-action:pan-y}
 .prog-card{display:grid;gap:16px}
 .prog-card h2{font-size:clamp(42px,5vw,84px);line-height:.95;font-weight:300;font-stretch:125%;letter-spacing:-.02em}
 .prog-card h2 b{font-weight:800;font-stretch:62%}
@@ -42,7 +42,7 @@
 .cal-svg .hatch{fill:none;stroke:var(--blue);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:calc(1 - clamp(0,(var(--wk,0) - var(--s)) / .3,1))}
 .cal-svg .today{fill:var(--sky);opacity:var(--wk,0)}
 .cal-svg .nowl{stroke:var(--no);stroke-width:3;stroke-dasharray:6 6}
-.cal .hrs{position:relative;font:600 12px/1 var(--sans);color:var(--grey)}
+.cal .hrs{position:relative;font:600 13px/1 var(--sans);color:var(--grey)}
 .cal .hrs span{position:absolute;left:0;transform:translateY(-50%)}
 .cal-days{position:absolute;left:52px;right:0;top:-30px;display:grid;grid-template-columns:repeat(7,1fr);font:400 20px/1 var(--hand);text-align:center}
 .cal-days .td{color:var(--blue)}
@@ -50,11 +50,11 @@
 
 /* the tear-off ticket */
 .tk{padding:clamp(72px,11vh,120px) var(--m);background:var(--mist);overflow:clip}
-.tk-card{position:relative;max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr;background:var(--paper);border-radius:22px;box-shadow:0 30px 70px -36px rgb(0 0 0/.3);overflow:visible}
+.tk-card{position:relative;max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr;background:var(--paper);box-shadow:0 30px 70px -36px rgb(0 0 0/.3);overflow:visible}
 @media (min-width:800px){.tk-card{grid-template-columns:minmax(220px,3fr) 7fr}}
 .tk-ill{display:none}
 @media (min-width:800px){.tk-body{border-left:3px dashed var(--line)}}
-.tk-stub{position:relative;z-index:2;background:var(--blue);color:#fff;border-radius:22px;padding:clamp(24px,3vw,44px);display:grid;align-content:space-between;gap:12px;min-height:240px;touch-action:none;user-select:none;transform-origin:100% 0;transform:translate3d(var(--tx,0px),var(--ty,0px),0) rotate(var(--tr,0deg));transition:transform .5s var(--pop)}
+.tk-stub{position:relative;z-index:2;background:var(--blue);color:#fff;border-radius:22px;padding:clamp(24px,3vw,44px);display:grid;align-content:space-between;gap:12px;min-height:240px;touch-action:pan-y;user-select:none;transform-origin:100% 0;transform:translate3d(var(--tx,0px),var(--ty,0px),0) rotate(var(--tr,0deg));transition:transform .5s var(--pop)}
 .tk-stub.dragging{transition:none}
 .tk-stub .t-label{color:rgb(255 255 255/.85)}
 .tk-stub b{font:800 clamp(80px,10vw,150px)/.8 var(--sans);font-stretch:62%;letter-spacing:-.04em}
@@ -69,6 +69,7 @@
 .tk-card.torn .tk-after{display:flex;animation:swap .6s .5s var(--release) both}
 .tk-card.torn .tear-btn{display:none}
 .tear-btn{justify-self:start}
+.cal-slot{display:none}
 
 /* FAQ */
 .faq{padding:clamp(72px,11vh,120px) var(--m)}
@@ -87,9 +88,9 @@
 /* approach: hero with a giant drawn mark */
 .a-mark{position:absolute;right:-4vw;top:6vh;height:110%;opacity:.9;pointer-events:none}
 .a-mark svg{height:100%;overflow:visible}
-.a-mark .am-p{fill:none;stroke:var(--sky);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--am,0))}
+.a-mark .am-p{fill:none;stroke:var(--sky);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--am,0));opacity:clamp(0,calc(var(--am,0) * 400),1)}
 .a-mark .am-d{fill:var(--sun);transform-box:view-box;transform-origin:33px 78px;transform:scale(var(--ad,0))}
-.a-hero>*:not(.a-mark){position:relative}
+.a-hero>*:not(.a-mark):not(.pgno){position:relative}
 .why-word{color:var(--blue);font-weight:300;font-stretch:125%}
 .a-cue{color:var(--blue)}
 
@@ -123,6 +124,161 @@ html.rm .reasons .stage{display:block}
 .tk-card.torn .tk-stub{position:absolute;inset:0 auto auto 0;width:30%}
 .tk-card.torn .tk-body{border-left:0}
 
+/* ═══ Touch edition: Classes, Approach, Students (html.touch) ═══
+   Native scroll: no page turn, nothing pinned. notebook.css loads after this file, hence the longer selectors. */
+html.touch .pin.cover:has(>:is(.c-hero,.a-hero)){height:auto}
+html.touch .cover>.stage:is(.c-hero,.a-hero){position:relative;top:auto;height:auto;min-height:0;will-change:auto;clip-path:none!important;translate:none}
+html.touch main>.under:is(.dial,.reasons){margin-top:0;translate:none!important}
+html.touch .turns.gone .stage:is(.c-hero,.a-hero){visibility:visible}
+html.touch :is(.c-hero,.a-hero)>.peel{display:none!important}
+
+/* heroes: as tall as what they say, so the next page is already on the first screen */
+html.touch :is(.c-hero,.a-hero,.s-hero){min-height:0;align-content:start;gap:18px;padding-top:104px;padding-bottom:64px}
+html.touch :is(.c-hero,.a-hero,.s-hero) .t-xl{font-size:clamp(50px,15vw,84px);line-height:.94;max-width:13ch}
+html.touch:lang(vi) :is(.c-hero,.a-hero,.s-hero) .t-xl{line-height:1.06}
+html.touch .a-hero .a-mark{position:relative;right:auto;top:auto;justify-self:end;height:clamp(150px,27svh,240px);margin:-8px 8px -12px 0;opacity:1}
+html.touch .a-hero .a-mark svg{width:auto}
+html.touch .a-hero .a-mark .am-p{stroke:var(--sun);stroke-width:7}
+
+/* classes: the age */
+html.touch .dial{padding:72px var(--m) 64px;gap:36px}
+html.touch .dial-l{display:grid;grid-template-columns:auto 1fr;align-content:start;column-gap:16px}
+html.touch .dial-l>*{grid-column:1/-1}
+html.touch .dial-l>.dial-n{grid-column:1;font-size:clamp(150px,40vw,190px);transition:none;margin-top:14px}
+html.touch .dial-l>.dial-y{grid-column:2;align-self:end;margin:0}
+html.touch .ruler{max-width:none;margin-top:104px;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+html.touch .ruler-in{pointer-events:none}
+html.touch .ruler-ill{min-height:48px}
+html.touch .ruler-nums{padding:0;margin:0 -2.5%}
+html.touch .ruler-nums span{flex:1;min-height:48px;display:grid;place-items:center;font-size:22px}
+html.touch .pencil{transition:left .15s var(--release)}
+html.touch .ruler.sliding .pencil{transition:none}
+html.touch .steps li{animation-duration:.45s}
+
+/* classes: the week */
+html.touch .week{padding:72px var(--m) 64px}
+html.touch .cal{grid-template-columns:44px repeat(7,1fr);height:400px}
+html.touch .cal-svg{left:44px;width:calc(100% - 44px)}
+html.touch .cal-days{left:44px}
+html.touch .cal .hrs{color:var(--ink-2)}
+html.touch .cal-slot{display:block;position:absolute;z-index:2;left:calc(44px + (100% - 44px) * var(--d) / 7 + 3px);width:calc((100% - 44px) * var(--n) / 7 - 6px);translate:0 calc(-100% - 6px);padding:5px 0;border-radius:4px;background:var(--blue);color:#fff;font:700 13px/1.1 var(--sans);font-stretch:78%;text-align:center;white-space:nowrap;overflow:hidden}
+
+/* classes: the ticket. A tap tears the stub; the message button is waiting underneath it */
+html.touch .tk{padding:72px var(--m) 64px}
+html.touch .tk-stub{-webkit-tap-highlight-color:transparent;cursor:pointer;transform-origin:100% 100%}
+html.touch .tear-hint{font-size:28px}
+html.touch .tk-card.torn{grid-template-columns:1fr!important;transition:none}
+@media (min-width:600px){html.touch .tk-card,html.touch .tk-card.torn{grid-template-columns:minmax(240px,3fr) 7fr!important}html.touch .tk-body{border-left:3px dashed var(--line)}}
+html.touch .tk-card.torn .tk-stub{position:relative;inset:auto;width:auto;pointer-events:none;transition:none;transform:none;opacity:1;animation:tear .6s cubic-bezier(.5,0,.7,.4) forwards}
+@keyframes tear{0%{opacity:1;transform:none}18%{transform:translate(-3px,5px) rotate(-2.5deg)}36%{transform:translate(2px,2px) rotate(1deg)}55%{opacity:1;transform:translate(-14px,20px) rotate(-7deg)}100%{opacity:0;visibility:hidden;transform:translate(-45%,70%) rotate(-26deg)}}
+html.touch .tk-card.torn .tk-after{position:absolute;left:14px;top:14px;width:calc(100% - 28px);height:212px;scroll-margin:90px;flex-direction:column;justify-content:center;gap:18px;padding:18px;text-align:center;border:2px dashed var(--blue);border-radius:14px;animation:stamp .4s .3s var(--pop) both}
+@media (min-width:600px){html.touch .tk-card.torn .tk-after{width:calc(max(240px,30%) - 28px);height:calc(100% - 28px)}html.touch .tk-after .btn{padding:18px 20px}}
+@keyframes stamp{from{opacity:0;transform:scale(.86) rotate(-3deg)}}
+html.rm.touch .tk-card.torn .tk-stub{visibility:hidden}
+
+/* classes: questions */
+html.touch .faq{padding:72px var(--m) 64px}
+html.touch .faq summary:active{color:var(--blue)}
+
+/* approach: five sheets of paper, one reason each, each laid out its own way */
+html.touch .pin.reasons{height:auto;background:var(--mist)}
+html.touch .reasons .stage{position:relative;top:auto;display:block;height:auto;overflow:clip;padding:76px 14px 64px}
+html.touch .reasons .stage>.pghead{top:20px}
+html.touch .r-dots{display:none}
+html.touch .rs{position:relative;inset:auto;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:18px;max-width:1040px;margin:0 auto -12px;padding:34px 22px 40px;opacity:1;clip-path:none;pointer-events:auto;background:#fff;border-radius:3px;box-shadow:0 -10px 30px -18px rgb(0 0 0/.28),0 0 0 1px rgb(0 0 0/.05);transform:translateY(36px) rotate(var(--tip,0deg));transition:transform .55s var(--release)}
+html.touch .rs.in{transform:rotate(var(--rest,0deg))}
+html.rm.touch .rs{transform:none}
+html.touch .r-ill{width:min(300px,72%);min-width:0}
+html.touch .r-ill svg{max-height:240px}
+html.touch .r-ill .ill.live{animation:none;filter:none}
+html.touch .r-txt{gap:14px;max-width:none}
+html.touch .rs h2{font-size:clamp(32px,9vw,40px);line-height:1.04}
+html.touch:lang(vi) .rs h2{line-height:1.14}
+html.touch .rs .t-voice{font-size:21px;line-height:1.45}
+/* one: a taped index card, the key laid across the top */
+html.touch .rs[data-fx=up]{--rest:-.5deg;--tip:-2deg}
+html.touch :is(.rs[data-fx=up],.rs[data-fx=zoom])::before{content:"";position:absolute;left:50%;top:-11px;width:104px;height:25px;translate:-50% 0;rotate:-3deg;background:var(--tape,rgb(222 196 138/.86))}
+/* two: the light load, a small glass beside the question and lots of air */
+html.touch .rs[data-fx=side]{--rest:.6deg;--tip:2.2deg;background:var(--sun-soft)}
+@media (max-width:599px){
+  html.touch .rs[data-fx=side]{grid-template-columns:minmax(0,1fr) 76px;column-gap:10px;row-gap:14px}
+  html.touch .rs[data-fx=side] .r-txt{display:contents}
+  html.touch .rs[data-fx=side] .r-txt>*{grid-column:1/-1}
+  html.touch .rs[data-fx=side] :is(.r-n,h2){grid-column:1}
+  html.touch .rs[data-fx=side] .r-ill{grid-column:2;grid-row:1/span 2;width:76px;align-self:center}
+}
+/* three: squared paper, a big eraser running off the edge */
+html.touch .rs[data-fx=zoom]{--rest:-.3deg;--tip:-2deg;background:linear-gradient(rgb(118 160 224/.16) 1px,transparent 1px) 0 0/100% 24px,linear-gradient(90deg,rgb(118 160 224/.16) 1px,transparent 1px) 0 0/24px 100%,#fff}
+html.touch .rs[data-fx=zoom] .r-ill{width:min(380px,108%);margin-left:-44px}
+/* four: a blue flash card, the answer pulled out of the box at the end */
+html.touch .rs[data-fx=turn]{--rest:.5deg;--tip:2deg;background:var(--blue);color:#fff}
+html.touch .rs[data-fx=turn] :is(.r-n,h2,.t-voice,.r-cite,.r-ill svg){color:#fff}
+html.touch .rs[data-fx=turn] .r-cite{border-color:rgb(255 255 255/.4)}
+html.touch .rs[data-fx=turn] .ink{stroke:#fff}
+html.touch .rs[data-fx=turn] .r-ill{order:2;justify-self:end;width:min(240px,64%)}
+/* five: centred, the plant growing up from the foot of the page */
+html.touch .rs[data-fx=iris]{--rest:-.4deg;--tip:-2deg;text-align:center;padding-bottom:22px}
+html.touch .rs[data-fx=iris] .r-ill{order:2;width:min(200px,56%)}
+html.touch .rs[data-fx=iris] .r-ill svg{max-height:260px}
+
+/* tablets: bigger type, drawing and words side by side, taking turns */
+@media (min-width:600px){
+  html.touch :is(.c-hero,.a-hero,.s-hero){gap:24px;padding-top:128px;padding-bottom:80px}
+  html.touch :is(.c-hero,.a-hero,.s-hero) .t-xl{font-size:clamp(80px,min(14.5vw,14vh),160px)}
+  html.touch :is(.c-hero,.a-hero,.s-hero) .lede{font-size:clamp(28px,3.4vw,36px);max-width:30ch}
+  html.touch .a-hero{grid-template-columns:minmax(0,1fr)}
+  html.touch .a-hero .a-mark{height:clamp(240px,30svh,380px);margin-right:8%}
+  html.touch .dial-l>.dial-n{font-size:clamp(260px,40vw,340px)}
+  html.touch .dial-l>.dial-y{font-size:44px}
+  html.touch .ruler-nums span{font-size:28px;min-height:56px}
+  html.touch .cal{height:480px}
+  html.touch .cal-slot{font-size:16px}
+  html.touch .reasons .stage{padding:88px var(--m) 72px}
+  html.touch .rs{grid-template-columns:minmax(0,2fr) minmax(0,3fr);grid-template-areas:"ill txt";align-items:center;column-gap:36px;margin-bottom:-10px;padding:52px 40px;text-align:left}
+  html.touch .rs:nth-of-type(even){grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-template-areas:"txt ill"}
+  html.touch .rs .r-ill{grid-area:ill;order:0;justify-self:center;width:100%;max-width:320px;margin:0}
+  html.touch .rs .r-ill svg{max-height:320px}
+  html.touch .rs[data-fx=zoom] .r-ill{justify-self:start;margin-left:-56px;width:calc(100% + 56px);max-width:420px}
+  html.touch .rs .r-txt{grid-area:txt}
+  html.touch .rs h2{font-size:clamp(38px,4.6vw,58px)}
+  html.touch .rs .t-voice{font-size:23px}
+}
+@media (min-width:600px) and (max-width:999px) and (min-height:501px){
+  html.touch .prog-card{grid-template-columns:1fr 1fr;column-gap:36px;align-items:start}
+  html.touch .prog-card>:is(.t-label:first-child,h2){grid-column:1/-1}
+  html.touch .prog-card>.t-voice{grid-column:1;grid-row:3/span 2}
+  html.touch .prog-card>:is(.t-label:nth-of-type(2),.steps){grid-column:2}
+  html.touch .s-write,html.touch .s-wall{padding-inline:max(var(--m),calc(50% - 360px))}
+  html.touch .s-card{max-width:none}
+}
+/* tablets on their side: the mark stands beside the words */
+@media (min-width:1000px) and (min-height:501px){
+  html.touch .a-hero{grid-template-columns:minmax(0,1fr) auto;column-gap:48px}
+  html.touch .a-hero>:not(.a-mark,.pgno){grid-column:1}
+  html.touch .a-hero .a-mark{grid-column:2;grid-row:1/span 4;align-self:center;height:420px;margin:0 6vw 0 0}
+}
+/* phones on their side */
+@media (max-height:500px){
+  html.touch :is(.c-hero,.a-hero,.s-hero){gap:12px;padding-top:80px;padding-bottom:44px}
+  html.touch :is(.c-hero,.a-hero,.s-hero) .t-xl{font-size:clamp(48px,16vh,76px);max-width:16ch}
+  html.touch .c-hero .t-xl{max-width:20ch}
+  html.touch :is(.c-hero,.a-hero,.s-hero) .lede{font-size:21px;max-width:44ch}
+  html.touch .a-hero{grid-template-columns:minmax(0,1fr) auto;column-gap:32px}
+  html.touch .a-hero>:not(.a-mark,.pgno){grid-column:1}
+  html.touch .a-hero .a-mark{grid-column:2;grid-row:1/span 4;align-self:center;height:240px;margin:0 24px 0 0}
+  html.touch .dial{grid-template-columns:6fr 5fr;align-items:start;gap:32px}
+  html.touch .dial-l>.dial-n{font-size:140px}
+  html.touch .ruler{margin-top:96px}
+  html.touch .prog-card{display:grid;grid-template-columns:1fr}
+  html.touch .prog-card>*{grid-column:1;grid-row:auto}
+  html.touch .prog-card h2{font-size:40px}
+  html.touch .cal{height:300px}
+  html.touch .rs{padding:32px 28px}
+  html.touch .rs .r-ill svg{max-height:200px}
+  html.touch .rs h2{font-size:32px}
+  html.touch .rs .t-voice{font-size:20px}
+}
+
 /* ═══ For my students ═══ */
 .students{display:block}
 .s-hero{min-height:70svh;display:grid;align-content:end;gap:22px;padding:130px var(--m) clamp(36px,6vh,64px)}
@@ -141,7 +297,7 @@ html.rm .reasons .stage{display:block}
 .s-field input:focus,.s-field textarea:focus{outline:none;border-color:var(--blue)}
 .s-field input:focus-visible,.s-field textarea:focus-visible{box-shadow:0 2px 0 var(--blue)}
 .s-field ::placeholder{color:var(--grey);opacity:1}
-.s-check{display:grid;grid-template-columns:22px 1fr;gap:12px;align-items:start;font:400 16px/1.45 var(--sans);color:var(--ink)}
+.s-check{min-height:44px;display:grid;grid-template-columns:22px 1fr;gap:12px;align-items:start;font:400 16px/1.45 var(--sans);color:var(--ink)}
 .s-check input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--blue)}
 .s-card .btn{justify-self:start;border:0;cursor:pointer}
 .s-card .btn:disabled{opacity:.6}
@@ -195,3 +351,6 @@ html.rm .reasons .stage{display:block}
   .lg-short{rotate:0deg}
 }
 .lg-n{padding-left:12px}@media (max-width:700px){.lg-n{padding-left:0}}
+
+/* Vietnamese headlines are longer and need taller lines: size them by height too, so they clear the header */
+html:lang(vi):not(.touch) :is(.c-hero,.a-hero) .t-xl{font-size:clamp(54px,min(9vw,13svh),180px);max-width:16ch}

@@ -1,11 +1,11 @@
-/* Classes and Approach live in the same notebook as the story: handwritten page headings, and the first page
-   turning over like a cover. Ported from docs/v4/proto2/js/notebook.js. The wrapper (cover), the paper
-   classes, z-indexes and page numbers are rendered by the page markup; this only animates it.
-   mountPaper() returns a cleanup that removes everything it added. */
+/* Classes and Approach live in the same notebook as the story: handwritten page headings and, on desktop, a first
+   page that turns over like a cover. The wrapper (cover), the paper classes, z-indexes and page numbers are
+   rendered by the page markup; this only animates it. mountPaper() returns a cleanup that removes all it added. */
 import type { Core } from "./core";
-import { make as write, type Written } from "./write";
-import { $, clamp, seg, settle } from "./util";
-import { holdUnder, peel, unpeel } from "./peel";
+import { make as write } from "./write";
+import { $, clamp, seg, setVar } from "./util";
+import { holdUnder, turnPage, unpeel } from "./peel";
+import { pageTop } from "./scenes/ctx";
 
 const NS = "http://www.w3.org/2000/svg";
 
@@ -20,18 +20,30 @@ const HEADS: Record<string, string> = {
 
 interface Head {
   sec: HTMLElement;
-  wr: Written;
-  u: SVGPathElement;
+  seek: (k: number) => void;
 }
 
 export function mountPaper(B: Core): () => void {
-  const { RM } = B;
-  const mob = innerWidth < 700;
+  const { RM, TOUCH } = B;
+  const mob = innerWidth < (TOUCH ? 600 : 700);
   let alive = true;
   const heads: Head[] = [];
   const created: SVGElement[] = [];
   const main = $("main");
   const turns = main ? [...main.querySelectorAll<HTMLElement>(".turns")] : [];
+
+  const stops: (() => void)[] = [];
+  const write900 = (seek: (k: number) => void): void => {
+    const t0 = performance.now();
+    const f = (): void => {
+      if (!alive) return;
+      const k = clamp((performance.now() - t0) / 900);
+      seek(k);
+      if (k < 1) requestAnimationFrame(f);
+    };
+    f();
+  };
+  const under = (el: HTMLElement): HTMLElement | null => el.nextElementSibling as HTMLElement | null;
 
   void B.ready.then(() => {
     if (!alive) return;
@@ -56,43 +68,40 @@ export function mountPaper(B: Core): () => void {
       u.setAttribute("class", "pg-u");
       u.setAttribute("d", `M2 ${H - 5} C${wd * 0.3} ${H - 1} ${wd * 0.6} ${H - 8} ${wd - 4} ${H - 4}`);
       svg.appendChild(u);
-      heads.push({ sec, wr, u });
-      if (RM) {
-        wr.set(1);
-        u.style.setProperty("--k", "1");
-      }
+      const seek = (k: number): void => {
+        wr.set(seg(k, 0, 0.85));
+        setVar(u, "--k", seg(k, 0.82, 1).toFixed(3));
+      };
+      if (RM) seek(1);
+      else if (TOUCH) stops.push(B.enter(svg, () => write900(seek)));
+      else heads.push({ sec, seek });
     });
   });
 
-  const unhook = B.addHook(() => {
-    if (RM) return;
-    const vh = innerHeight;
-    for (const h of heads) {
-      const r = h.sec.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > vh) continue;
-      const k = clamp((vh * 0.9 - r.top) / (vh * 0.7));
-      h.wr.set(seg(k, 0, 0.85));
-      h.u.style.setProperty("--k", seg(k, 0.82, 1).toFixed(3));
-    }
-    for (const el of turns) {
-      const r = el.getBoundingClientRect();
-      const left = r.bottom - vh;
-      const to = left < vh * 0.55 && left > -vh ? settle(clamp(1 - left / (vh * 0.55))) : left <= -vh ? 1 : 0;
-      el.style.setProperty("--to", to.toFixed(3));
-      el.classList.toggle("gone", to > 0.995);
-      peel(el.querySelector<HTMLElement>(":scope > .stage") ?? el, to);
-      holdUnder(el.nextElementSibling as HTMLElement | null, to > 0 && to < 1);
-    }
+  const unhook = B.addHook((y) => {
+    if (RM || TOUCH) return;
+    const vh = innerHeight,
+      vw = document.documentElement.clientWidth;
+    /* all reads first, then the writes */
+    const at = heads.map((h) => pageTop(h.sec) - y);
+    const pages = turns.map((el) => {
+      const next = under(el);
+      return { el, next, left: pageTop(el) + el.offsetHeight - y - vh, top: next ? pageTop(next) - y : 0 };
+    });
+    heads.forEach((h, i) => {
+      if (at[i] < vh && at[i] > -vh * 8) h.seek(clamp((vh * 0.9 - at[i]) / (vh * 0.7)));
+    });
+    for (const p of pages) turnPage(p.el, $(":scope > .stage", p.el) ?? p.el, p.next, p.left, p.top, vw, vh);
   });
 
   return () => {
     alive = false;
     unhook();
+    stops.forEach((f) => f());
     created.forEach((el) => el.parentNode?.removeChild(el));
     for (const el of turns) {
       unpeel(el.querySelector<HTMLElement>(":scope > .stage") ?? el);
-      holdUnder(el.nextElementSibling as HTMLElement | null, false);
-      el.style.removeProperty("--to");
+      holdUnder(under(el), 0);
       el.classList.remove("gone");
     }
   };

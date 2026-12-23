@@ -39,3 +39,14 @@ export const MARK =
   "M16 66 V10 H30 C42 10 47 16 47 23 C47 31 41 36 30 36 H22 C40 36 51 42 51 51 C51 60 44 66 33 66 H16";
 export const markSVG = (): string =>
   `<svg viewBox="0 0 64 84" aria-hidden="true"><path class="lm-p" pathLength="1" d="${MARK}"/><circle class="lm-d" cx="33" cy="78" r="4.4"/></svg>`;
+
+/** Set a CSS custom property only when its value changed (the scroll loop asks for thousands a second). */
+const written = new WeakMap<Element, Map<string, string>>();
+export function setVar(el: HTMLElement | SVGElement, k: string, v: string | number): void {
+  const s = String(v);
+  let m = written.get(el);
+  if (!m) written.set(el, (m = new Map()));
+  if (m.get(k) === s) return;
+  m.set(k, s);
+  el.style.setProperty(k, s);
+}

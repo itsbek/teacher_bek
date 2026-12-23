@@ -1,6 +1,10 @@
 {
   "site": {
     "skipLink": "Skip to content",
+    "bar": {
+      "label": "Quick contact",
+      "message": "Message Bek"
+    },
     "brand": "Teacher Bek",
     "homeLabel": "Teacher Bek, home",
     "navLabel": "Main",
@@ -133,7 +137,8 @@
       "why": "why",
       "voice": "I teach children and teenagers. This page follows one of them, from five to seventeen.",
       "hint": "grab the <b>why</b> and pull it →",
-      "whyAria": "Pull why to open the notebook"
+      "whyAria": "Pull why to open the notebook",
+      "cta": "Try a free week"
     },
     "wall": {
       "label": "Age 6",
@@ -175,6 +180,7 @@
       "heading": "Same task. Three students. <open>Three ways in.</open>",
       "task": "The task: <b>{task}</b>",
       "hint": "keep scrolling →",
+      "hintTouch": "swipe the cards →",
       "who1": "The one who draws",
       "pv0": "Draw it badly. Then tell me everything I’d get wrong about it.",
       "who2": "The quiet one",
