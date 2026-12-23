@@ -23,7 +23,7 @@ const PAGES: Record<SeoLocale, Record<PageKey, PageSeo>> = {
     classes: {
       title: "English Classes in Phú Nhuận for Ages 5–17 | Teacher Bek",
       description:
-        "Small-group English classes in Phú Nhuận, Ho Chi Minh City: Young Learners 5–10 and Teens 11–17. Twice a week, near Gò Vấp and Bình Thạnh. First week free.",
+        "Small-group English classes in Phú Nhuận, Ho Chi Minh City: Young Learners 5–10 and Teens 11–17. Twice a week, ninety minutes a class. First week free.",
     },
     approach: {
       title: "Why-First English Teaching: The Method | Teacher Bek",
@@ -55,7 +55,7 @@ const PAGES: Record<SeoLocale, Record<PageKey, PageSeo>> = {
     classes: {
       title: "Học tiếng Anh Phú Nhuận cho trẻ 5–17 tuổi | Thầy Bek",
       description:
-        "Lớp tiếng Anh nhóm nhỏ tại Phú Nhuận, TP.HCM, gần Gò Vấp và Bình Thạnh: Young Learners 5–10 tuổi, Teens 11–17 tuổi. Mỗi tuần hai buổi, tuần đầu miễn phí.",
+        "Lớp tiếng Anh nhóm nhỏ tại Phú Nhuận, TP.HCM: Young Learners 5–10 tuổi, Teens 11–17 tuổi. Mỗi tuần hai buổi, mỗi buổi 90 phút. Tuần đầu miễn phí.",
     },
     approach: {
       title: "Dạy tiếng Anh bằng câu hỏi “vì sao” | Thầy Bek",
