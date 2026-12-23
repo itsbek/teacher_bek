@@ -1,234 +1,149 @@
-# English Teacher Portfolio - Project Context
+# Teacher Bek: project context
 
-## Project Overview
-English teaching portfolio website for a teacher based in Ho Chi Minh City (Gò Vấp, Phú Nhuận, Bình Thạnh districts). Target audience: Vietnamese families, Chinese speakers, Russian speakers seeking English lessons for children and adults.
+Read `UIUXaudit.md` (repo root) before changing code. It is the shared task tracker: status, verify steps and the results log.
 
-**Design Philosophy**: AWWWARDS-level luxury editorial design with brutalist sophistication. Ultra-premium visual experience while maintaining professional teaching service messaging.
+## The site
+- Teacher Bek teaches English to children and teens aged 5–17 in Phú Nhuận, Ho Chi Minh City. Small groups. The first week is free (`messages/en.json`, `site.footer` and `site.menu`).
+- Audience: parents of Vietnamese children and teens, and English-speaking visitors. Mobile and tablet are over 66% of users, so they come first.
+- Creative direction: "One student's English notebook, age 5 to 17." Paper, ink, handwriting, tape, one blue. Award-level craft, never a template look, but parents must read it with ease. The home page is the story.
+- Tone: professional teaching service. Warm and plain. No slang or jokes in site copy.
 
-## Tech Stack
-- **Framework**: Next.js 15.5.9 (App Router)
-- **Language**: TypeScript (strict mode)
-- **Styling**: Tailwind CSS + Custom CSS
-- **Fonts**: Lora (display), Source Sans 3 (body), JetBrains Mono (accent)
-- **Internationalization**: next-intl (EN, VI, ZH, RU)
-- **Animation**: Framer Motion + GSAP with ScrollTrigger
-- **Theme**: next-themes (light/dark mode)
-- **Analytics**: Google Analytics via gtag
+## Stack (from package.json)
+- Next.js 15 (App Router), React 19, TypeScript strict. next-intl 3 with `en` (default) and `vi` only.
+- Plain CSS in `styles/`. Animation is a vanilla TypeScript runtime in `lib/notebook/`, with Lenis 1.1.13 for desktop smooth scroll only.
+- Fonts via `next/font/local` (files in `public/fonts/`). Zod 4 for validation. `@sentry/nextjs` for errors. GA4 via gtag.
+- No Tailwind, GSAP, Framer Motion, shadcn or theme toggle. Dark sections use `[data-tone=dark]`.
 
-## Architecture
-
-### Directory Structure
+## Directory map
 ```
-/app
-  /[locale]         # Internationalized routes
-    /blog           # Blog posts (markdown-based)
-  /api              # API routes (newsletter)
-  globals.css       # Base styles + theme system
-  awwwards-luxury.css # Premium design overrides
-  layout.tsx        # Root layout with fonts & metadata
-
-/components
-  header.tsx        # Navigation, language switcher, theme toggle
-  hero.tsx          # Hero section with GSAP parallax
-  courses.tsx       # Course offerings
-  testimonials.tsx  # Student reviews
-  faq.tsx           # Frequently asked questions
-  contact.tsx       # Contact form
-  footer.tsx        # Footer with social links
-  client-layout.tsx # Client-side wrapper (cursor, scroll progress)
-  /blog             # Blog-related components
-
-/lib
-  analytics.ts      # GA4 event tracking
-  blog.ts           # Blog post utilities
-
-/messages
-  en.json, vi.json, zh.json, ru.json  # i18n translations
+app/
+  layout.tsx                  metadata base only; the <html> shell is in [locale]
+  [locale]/layout.tsx         html/body, fonts, BOOT script, CSS imports, GA, NotebookRuntime
+  [locale]/page.tsx           home: the story (server markup; StoryRuntime animates it)
+  [locale]/classes, approach, students, privacy, terms
+  [locale]/opengraph-image.tsx, twitter-image.tsx, not-found.tsx
+  api/contact, api/pricing-lead, api/students, api/telegram    route handlers
+  robots.ts, sitemap.ts, icon.tsx
+components/
+  site/        Header, Footer, LanguageSwitch, NavLink, AgeChip, Chat ("Your turn" lead chat),
+               StudentNoteForm, LegalPage
+  notebook/    NotebookRuntime (core, cursor, veil, progress), StoryRuntime, PageRuntime, Mark
+  monitoring/  Analytics (page views), ErrorMonitor (lazy Sentry)
+  seo/         schema.ts (JSON-LD nodes), JsonLd
+lib/
+  notebook/    runtime (below)          leads/    client, guard, handler, submit, sheet, pricing
+  students/    notes, guard             telegram/ bot: router, handlers, notify, config
+  analytics.ts, seo.ts, og/image.tsx, sentry/
+i18n/          routing.ts, request.ts
+messages/      en.json, vi.json (keep in sync)
+styles/        brand.css, pages.css, story.css, notebook.css, cta.css, touch.css
+public/fonts/  Archivo, Newsreader, Patrick Hand (woff2) and OFL licences
+docs/v4/       brand.md (brand source), PLAN.md, proto2/ (prototype, reference only)
+docs/setup/    leads-setup.md, google-apps-script.gs, phase-0-owner-checklist.md
+scripts/       telegram-setup.mjs; qa/mobile.mjs (npm run qa:mobile)
+middleware.ts  next-intl routing; serves `/` as `/en` without a redirect
+next.config.ts redirects (zh and ru go to en; old blog, community and services URLs), security headers, CSP, Sentry
+instrumentation.ts, instrumentation-node.ts   Sentry server setup
 ```
+Root `*.md` files: this one, `UIUXaudit.md` and `README.md`. Older plans and the v3 design system were removed on 2026-12-24; they are in git history (`git show 72c456f:<path>`).
 
-### Key Pages
-- `/` - Main landing page (Hero, Courses, Testimonials, FAQ, Contact)
-- `/[locale]/blog` - Blog listing and individual posts
-- All pages support EN, VI, ZH, RU locales via next-intl
+## Notebook runtime (lib/notebook)
+- `core.ts` `initCore()` runs once per locale layout (NotebookRuntime). `core.destroy()` removes everything it added. `core.mountPage()` runs on every pathname change.
+- Page scripts call `getCore()` in their own effect and return a cleanup. Mounts: `mountStory` (story.ts, home on desktop), `mountTouchStory` (story-touch.ts, home on touch), `mountClasses`, `mountApproach`, `mountPaper` (pages.ts).
+- The frame loop sleeps when nothing moves. Anything animated from a hook must call `core.wake(ms)`.
+- `core.addHook((y, t) => …)` registers a per-frame hook and returns a remover. Remove it in cleanup. Don't add raw rAF loops.
+- `core.enter(el, fn, amount)` runs `fn` once when `el` is on screen. `core.scrollToY(y, seconds)`, `core.sy()` and `core.lenis()` (null on touch) handle scrolling.
+- `setVar(el, '--x', v)` in util.ts writes a CSS variable only when it changed. Use it in per-frame code.
+- Flags on `core`: `TOUCH`, `RM` (reduced motion), `LITE` (low-end), `FINE` (fine pointer; the custom cursor runs only here, not under `html.rm`).
+- Drawings: `ink.ts` exports `INK.<name>()`. Approach fills `.r-ill[data-ill]` by name. Handwriting: `write.ts` and `strokes.ts`. Page turn: `peel.ts`.
+- **Desktop edition** (no `html.touch`): Lenis smooth scroll, scroll-scrubbed story, page turns.
+- **Touch edition** (`html.touch`): coarse pointer OR width under 1024px. Set before first paint by the BOOT script in `app/[locale]/layout.tsx` and by `applyFlags()` in `core.ts`. Keep `TOUCH_QUERY` in `core.ts` identical to the BOOT query. iPad landscape (1180×820) is touch at a desktop width, so test `html.touch`, not width alone.
+- The two home editions share their scenes: `lib/notebook/scenes/*.ts`. A scene exposes `seek(0…1)`; desktop feeds it scroll progress, touch feeds it time. Change a scene there, change choreography in `story.ts` or `story-touch.ts`.
+- Touch behaviour: native scroll, no scroll-scrubbing, no page turn. Pages are sticky paper sheets that slide over each other (`--stick`), and each scene plays once on entry. Controls use `touch-action:pan-y` and must handle `pointercancel`.
+- Per-frame code reads the layout first and only writes afterwards. Don't read `innerHeight`, rects or `getPointAtLength` after a write.
+- Other flags: `html.js`; `html.rm` (`?rm` or reduced motion: finished states, no movement); `html.lite` (`?lite`, save-data, ≤4 cores or memory); `html.intro` (first home visit, skip with `?noload`); `html.arriving` (arrival from a locale switch).
 
-## Design System - AWWWARDS Luxury Level
+## CSS
+- Load order (`app/[locale]/layout.tsx`): `brand.css` → `pages.css` → `story.css` → `notebook.css` → `cta.css` → `touch.css` (last; the touch edition of the home page. The touch rules for the inner pages are in `pages.css`).
+- `brand.css`: tokens, type roles, header, menu, cursor, page veil, note card. `pages.css`: classes, approach and legal layouts. `story.css`: home scenes. `notebook.css`: shared paper, page turn and tape.
+- One rule per component. Shared rules go in `brand.css` or `notebook.css`. No new `!important`. Known duplication is being removed (UIUXaudit T4.1).
 
-### Typography Scale
-- **Display (H1)**: clamp(56px, 9vw, 140px) - Lora 700 weight
-- **Heading (H2)**: clamp(42px, 6vw, 96px) - Lora 700 weight
-- **Subheading (H3)**: clamp(32px, 4vw, 64px) - Lora 600 weight
-- **Body**: clamp(16px, 1.2vw, 20px) - Source Sans 300 weight
-- **Accent**: JetBrains Mono 400-500 weight
+### Tokens (`styles/brand.css` `:root`)
+- Base: `--paper #FFFFFF`, `--mist #F5F5F7`, `--ink #1D1D1F`, `--ink-2 #2C2C2E`, `--grey #48484A`, `--line #D2D2D7`
+- Brand: `--blue #0071E3` for every action and link; `--blue-deep #0058B0`; `--sky #E8F1FD`
+- Highlight: `--sun #BFDBFE`, `--sun-soft #EEF5FF` (set in `notebook.css`; a pale blue, so the site keeps one colour). The moment something is understood. Never text on white.
+- Feedback: `--ok #248A3D`, `--no #D70015`
+- Type: `--sans` (Archivo), `--serif` (Newsreader), `--hand` (Patrick Hand)
+- Layout: `--m: clamp(20px, 5vw, 96px)` page margin
+- Motion: `--release cubic-bezier(.16,1,.3,1)` arrivals; `--settle cubic-bezier(.65,0,.35,1)` state changes; `--pop cubic-bezier(.34,1.56,.64,1)` tactile feedback only
 
-### Color System
-**Light Mode**:
-- Background: #FDFCF8 (warm cream)
-- Text: #0F0F11 (near black)
-- Accent: #C85C3F (copper/terracotta)
-- Gold: #B8956A (warm metallic)
+### Type
+- Archivo: variable, weight 300–800, width 62–125%. Headlines use 800 at 62% width; `.t-open` is 300 at 125%.
+- Newsreader: roman and italic, 300–500. The teacher's voice (`.t-voice`, 24–40px).
+- Patrick Hand: 400. Margin notes only (`.t-hand`, 24–32px). Never a signature.
+- Roles: `.t-xl` clamp(54px, 10.8vw, 200px)/.88; `.t-l` clamp(40px, 6.4vw, 112px)/.92; `.t-body` clamp(19px, 1.5vw, 22px)/1.6; `.t-label` 15px uppercase.
+- All three cover Vietnamese. Vietnamese headings need more line height and looser tracking than English (UIUXaudit T2.7).
 
-**Dark Mode**:
-- Background: #0A0A0C (deep charcoal)
-- Text: #F5F1E8 (warm white)
-- Accent: #E88C73 (lighter copper)
-- Gold: #D4B896 (lighter gold)
+### Breakpoints and sizing
+- Target (UIUXaudit T2.1): phone under 600px, tablet 600–1023px, desktop 1024px and up, short = height 500px or less.
+- Today's CSS still mixes 700, 760, 800, 900, 999 and 1000px. Don't add new ones.
+- Touch targets at least 44px (hit area). Text at least 13px.
+- QA viewports: 360×640, 390×844, 844×390, 820×1180, 1180×820 (touch), 1440×900 (desktop regression).
 
-### Layout Principles
-- **Spacing**: clamp(60px, 10vw, 160px) vertical rhythm
-- **Grids**: Asymmetric 60/40 splits, avoid symmetry
-- **Sections**: Seamless connections, no gaps between sections
-- **Containers**: Full-bleed backgrounds with contained content (max-w-7xl)
+## i18n
+- Locales: `en` (default, `/en/…`) and `vi`. Routing in `i18n/routing.ts`. zh and ru are removed; `next.config.ts` redirects them to `/en`.
+- Every key must exist in **both** `messages/en.json` and `messages/vi.json`, added in the same commit.
+- Use `useTranslations()` or `getTranslations()`. No hard-coded display text. Notebook strings reach the runtime as props from the layout and `page.tsx`.
+- Test in Vietnamese as well as English: it is longer and has stacked accents.
 
-### Visual Effects
-- **Glass Morphism**: backdrop-filter: blur(20px) on header/cards
-- **Noise Texture**: SVG noise overlay at 3% opacity on body::before
-- **Gradients**: Multi-stop radial/linear gradients for depth
-- **Animations**: Staggered reveals (150ms delays), cubic-bezier(0.25, 0.46, 0.45, 0.94)
+## Leads, forms and pricing
+- Chat ("Your turn", `components/site/Chat.tsx`) posts to `/api/contact` through `postLead()` in `lib/leads/client.ts`, which also loads Turnstile. Student notes (`StudentNoteForm.tsx`) post to `/api/students`.
+- `lib/leads/handler.ts` validates with zod, then checks: origin (`guard.ts` `isAllowedOrigin`: teacherbek.com, localhost, *.vercel.app), a honeypot, a minimum fill time, 3 requests per minute per IP, and Turnstile when `TURNSTILE_SECRET_KEY` is set. `submit.ts` then writes to the Google Sheet (`sheet.ts`) and notifies Telegram (`lib/telegram/notify.ts`).
+- **Pricing stays server-side.** Prices exist only in `lib/leads/pricing.ts` and are returned by `/api/pricing-lead` on success. Never put prices in `messages/`, components or client bundles.
+- Setup and env names: `docs/setup/leads-setup.md` and `.env.local.example`. Never read, print or commit `.env.local`.
+- **Test safety:** never send real leads, student notes or analytics. In every browser test, block `googletagmanager.com` and `google-analytics.com`, and mock `/api/**`. Never call `/api/contact`, `/api/students` or `/api/telegram` against production.
 
-## Code Style & Conventions
+## Analytics, SEO and security
+- GA4 (`lib/analytics.ts`): gtag runs with `send_page_view: false`; `components/monitoring/Analytics.tsx` sends `page_view` on each route change. Events via `track()`: `contact_click`, `generate_lead`, `language_switch`, `lead_error`, `student_note`. Use GA4 recommended names where they exist.
+- Sentry reports errors only. It is a no-op without the DSN; the browser SDK loads lazily (`ErrorMonitor`).
+- SEO: `lib/seo.ts` (`getPageSeo`, `buildPageMetadata`, hreflang for en and vi), `components/seo/schema.ts` (JSON-LD), `app/sitemap.ts`, `app/robots.ts`, per-route OG and Twitter images.
+- Focus area for search (owner, 2026-12-24): **Phú Nhuận**. Keywords: "giáo viên tiếng Anh Phú Nhuận", "học tiếng Anh Phú Nhuận", "dạy tiếng Anh Phú Nhuận", "English teacher Phú Nhuận", "English classes Phú Nhuận". Other districts appear only as facts (where students come from), never as targets.
+- CSP and security headers live in `next.config.ts`. Any new third-party host (script, connect, image or frame) must be added there.
 
-### TypeScript
-- Strict mode enabled, no `any` types
-- Use proper type imports: `import type { Metadata } from "next"`
-- Define interfaces for component props
-- Prefer named exports over default exports
-
-### React/Next.js
-- Use async Server Components by default
-- Client Components only when needed (mark with `"use client"`)
-- Destructure params in async functions: `const { locale } = await params`
-- Use Metadata API for SEO in layouts/pages
-
-### CSS/Styling
-- Tailwind utility classes preferred
-- Custom CSS in awwwards-luxury.css for design system overrides
-- Use CSS variables for theme values
-- clamp() for fluid typography and spacing
-- BEM naming for custom classes if needed
-
-### i18n
-- All user-facing text must use `useTranslations()` or `getTranslations()`
-- Keys must exist in ALL locale files (en.json, vi.json, zh.json, ru.json)
-- Never hardcode display text in components
-
-### Animations
-- GSAP for scroll-triggered parallax effects
-- Framer Motion for component transitions
-- CSS transitions for hover states
-- Always use reduced-motion queries for accessibility
-
-## Development Workflow
-
-### Commands
+## Commands
 ```bash
-npm run dev          # Start dev server (localhost:3000)
-npm run build        # Production build
-npm run lint         # ESLint check
-npm run type-check   # TypeScript validation
+npm run dev          # dev server, localhost:3000
+npm run build        # production build
+npm run start        # serve the production build
+npm run lint         # ESLint (next lint); npm run lint:fix to fix
+npm run type-check   # tsc --noEmit
+npm run qa:mobile    # mobile QA: overflow, tap targets, swipes, layout shift, screenshots; needs a running server, BASE_URL to change it
 ```
+- CI (`.github/workflows/ci.yml`): lint, then type-check, then build, on push and PR to `main`. Pull requests also run `qa:mobile` and fail on overflow, clipped text, small targets, blocked swipes, idle layouts or layout shift.
+- When several agents share one working tree, build a copy, not the shared folder.
 
-### Git Workflow
-- Main branch: `main`
-- Commit messages: Conventional commits format
-- Co-author: `Co-Authored-By: Claude Sonnet 4.5 <noreply@anthropic.com>`
+## Git
+- Main branch: `main`. Work on a branch. Conventional commits: `feat:`, `fix:`, `perf:`, `docs:`, `chore:`. Working from `UIUXaudit.md`: one task per commit.
+- End every commit message with a co-author trailer naming the model that wrote the change: `Co-Authored-By: <model name> <noreply@anthropic.com>`.
 
-### Testing
-- Test all locales (EN, VI, ZH, RU) after content changes
-- Verify light/dark theme toggle
-- Check mobile responsiveness
-- Validate form submissions
-- Test GSAP animations on scroll
+## Do
+- Update the task status and results log in `UIUXaudit.md` as you work.
+- Fix with CSS first. Change components only when CSS can't do it.
+- Keep working, in both locales: language switch, menu, navigation, chat and student forms, `html.rm`, and SEO markup.
+- Check each change in en and vi, at the QA viewports, in light and dark sections.
+- Animate only `transform` and `opacity`. Respect `html.rm`. In runtime code, use `setVar`, `core.wake` and `core.addHook`.
 
-## Critical Requirements
+## Don't
+- Add Tailwind, GSAP, Framer Motion, shadcn, a theme toggle, or a locale, without owner approval.
+- Put prices, lead data or secrets in client code, messages or docs.
+- Add a breakpoint, a third-party host (without CSP) or an `!important`.
+- Round the corners of layout containers or build boxed card grids. Paper notes and tape are the exception (`brand.css`).
+- Leave gaps between sections. Sections join edge to edge.
+- Use slang, jokes or hype in site copy.
+- Run an animation that ignores `html.rm`, or keep the frame loop awake when nothing moves.
+- Edit or delete root `*.md` documents without owner approval.
 
-### DO
-✅ Use frontend-design skill for UI/UX transformations
-✅ Preserve ALL existing functionality when styling
-✅ Test translation keys exist before using `useTranslations()`
-✅ Maintain seamless section connections
-✅ Use CSS-only transformations when possible (avoid component changes)
-✅ Follow AWWWARDS design principles: extreme scale contrast, asymmetric layouts, atmospheric depth
-✅ Verify Vietnamese character support in fonts
-
-### DON'T
-❌ Break language switcher, theme toggle, or navigation
-❌ Use inappropriate language (professional teaching service tone only)
-❌ Create gaps between sections
-❌ Use rounded corners or boxed layouts (brutalist aesthetic)
-❌ Add template-looking designs (avoid generic aesthetics)
-❌ Modify components when CSS can achieve the goal
-❌ Forget to add Co-Author attribution in commits
-
-## MCP Servers
-
-### Context7
-Used for fetching up-to-date documentation for:
-- Next.js 15 App Router API
-- React 19 features
-- Framer Motion latest syntax
-- GSAP ScrollTrigger patterns
-- Tailwind CSS v4 utilities
-
-Usage: When implementing new features or debugging, query Context7 for latest API documentation to avoid hallucinated or outdated code patterns.
-
-### shadcn MCP
-Used for UI component exploration and installation.
-- Search for components before building custom ones
-- View implementation examples
-- Get installation commands
-
-### GSAP Master MCP
-Used for advanced animation patterns.
-- Expert-level GSAP implementation
-- ScrollTrigger optimization
-- Performance-critical animation debugging
-
-## SEO & Analytics
-
-### Focus Keywords
-Vietnamese: "giáo viên tiếng Anh Gò Vấp", "dạy tiếng Anh Phú Nhuận", "học tiếng Anh Bình Thạnh"
-English: "English teacher Ho Chi Minh City", "English lessons Go Vap", "ILA Vietnam teacher"
-
-### Analytics Events
-Track via `lib/analytics.ts`:
-- Page views
-- Form submissions
-- CTA button clicks
-- Language switches
-- Theme toggles
-
-### Schema Markup
-LocalBusiness schema included in root layout for Vietnamese local SEO targeting Gò Vấp, Phú Nhuận, Bình Thạnh districts.
-
-## Performance Targets
-- Lighthouse Score: 95+ (all categories)
-- LCP: < 2.5s
-- FID: < 100ms
-- CLS: < 0.1
-- Font loading: swap strategy with preload hints
-
-## Accessibility
-- WCAG 2.1 AA compliance
-- Semantic HTML structure
-- Proper heading hierarchy
-- Keyboard navigation support
-- Screen reader friendly
-- Reduced motion support for animations
-
----
-
-## Design Resources
-
-For AWWWARDS-level inspiration, reference:
-- [Awwwards Typography Examples](https://www.awwwards.com/websites/typography/)
-- [Typography-Heavy Design Patterns](https://www.awwwards.com/typography-heavy-design.html)
-- Design trends: Dynamic typography, variable fonts, mixed typefaces, asymmetric grids, chromatic mash-ups
-
-## Quick Reference
-
-When asked to improve UI/UX:
-1. Always use frontend-design skill
-2. Apply CSS-only transformations first
-3. Preserve all functionality (translations, forms, navigation)
-4. Follow AWWWARDS luxury aesthetic documented above
-5. Test all 4 locales after changes
+## Performance and accessibility targets (owner)
+- Lighthouse 95+ in every category. LCP under 2.5s. FID under 100ms. CLS under 0.1. Fonts use `swap`, with preloads limited to what the first screen uses.
+- Scroll targets (UIUXaudit baseline): main thread under 25% busy while scrolling, at most 1 style recalc per frame, layout shift under 0.05 over a full scroll.
+- WCAG 2.1 AA: semantic HTML, correct heading order, keyboard access, visible focus (`:focus-visible` in `brand.css`), reduced motion, and text alternatives for drawings.
