@@ -6,12 +6,12 @@
    - initCore() runs once per locale layout mount (NotebookRuntime, useLayoutEffect) and returns the Core.
      Everything it attaches is torn down by core.destroy(): the rAF loop, Lenis, listeners, timers, observers.
    - core.mountPage() runs on every pathname change (NotebookRuntime, useEffect). It does the per-page work
-     the prototype did at load (frozen→open headings, wobbling drawings, the arrival half of a page
+     the prototype did at load (wobbling drawings, the arrival half of a page
      transition) and returns a cleanup.
    - Page scripts (lib/notebook/story.ts, and later classes/approach/talk) call getCore() inside their own
      useEffect, register frame hooks with core.addHook() and remove them in their cleanup. */
-import Lenis from "lenis";
-import { $, $$, clamp, markSVG, MARK, pop, release, rng, seg, settle } from "./util";
+import type Lenis from "lenis";
+import { $, $$, clamp, markSVG, MARK, pop, release, rng, seg, setVar, settle } from "./util";
 
 export type Hook = (y: number, t: number) => void;
 
@@ -42,12 +42,19 @@ export interface Core {
   RM: boolean;
   LITE: boolean;
   FINE: boolean;
+  /** the touch edition: phones, tablets and narrow windows. Native scroll, no page turns, scenes play once */
+  TOUCH: boolean;
   /** translate a cursor label */
   tr: (s: string) => string;
-  lenis: Lenis | null;
+  /** smooth scroll, desktop only; loaded lazily, so read it when you need it */
+  lenis: () => Lenis | null;
   sy: () => number;
   scrollToY: (y: number, d?: number) => void;
-  /** frame hooks, called every animation frame with (scrollY, time) */
+  /** keep the frame loop running for at least `ms` more. It sleeps when nothing scrolls, moves or plays */
+  wake: (ms?: number) => void;
+  /** call `fn` once, the first time `el` is on screen (`amount` of it, or of the screen for tall elements) */
+  enter: (el: Element, fn: () => void, amount?: number) => () => void;
+  /** frame hooks, called with (scrollY, time) on every frame the loop is awake */
   hooks: Hook[];
   addHook: (h: Hook) => () => void;
   mouse: () => [number, number, boolean];
@@ -56,8 +63,6 @@ export interface Core {
   notes: Record<string, NoteText>;
   /** start watching new .ill drawings so they only wobble on screen */
   watchIll: () => void;
-  /** re-measure frozen→open headings (call after injecting headings) */
-  reserve: () => void;
   mountPage: () => () => void;
   destroy: () => void;
   alive: () => boolean;
@@ -78,6 +83,9 @@ export function getCore(): Core | null {
   return current;
 }
 
+/** Must match the inline head script in app/[locale]/layout.tsx. */
+export const TOUCH_QUERY = "(pointer:coarse),(max-width:1023px)";
+
 /** Same detection as the inline head script; re-applied in case React reset <html> attributes. */
 export function applyFlags(root: HTMLElement): void {
   const q = location.search;
@@ -90,6 +98,7 @@ export function applyFlags(root: HTMLElement): void {
   const lite =
     /[?&]lite\b/.test(q) || !!c.saveData || (nav.deviceMemory || 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 4;
   root.classList.add("js");
+  root.classList.toggle("touch", matchMedia(TOUCH_QUERY).matches);
   if (rm) root.classList.add("rm");
   if (lite) root.classList.add("lite");
 }
@@ -101,6 +110,7 @@ export function initCore(opts: CoreOptions): Core {
   const RM = root.classList.contains("rm");
   const LITE = root.classList.contains("lite");
   const FINE = matchMedia("(pointer:fine)").matches;
+  const TOUCH = root.classList.contains("touch");
   const S = opts.strings;
   const tr = (s: string): string => S.cursor[s] ?? s;
 
@@ -116,9 +126,20 @@ export function initCore(opts: CoreOptions): Core {
   };
   let dead = false;
 
-  const lenis: Lenis | null = RM ? null : new Lenis({ lerp: 0.09, wheelMultiplier: 0.85 });
+  /* Desktop only: even with touch smoothing off, Lenis adds non-passive touch listeners that make every swipe
+     wait for the main thread. */
+  let lenis: Lenis | null = null;
+  if (!RM && !TOUCH)
+    void import("lenis").then(({ default: L }) => {
+      if (dead) return;
+      lenis = new L({ lerp: 0.09, wheelMultiplier: 0.85 });
+      if (root.classList.contains("menu-open")) lenis.stop();
+      wake();
+    });
   const sy = (): number => (lenis ? lenis.animatedScroll : scrollY);
   const scrollToY = (y: number, d = 1.4): void => {
+    /* the loop may be asleep: without a frame Lenis would never move */
+    wake();
     if (lenis) lenis.scrollTo(y, { duration: d, easing: release });
     else scrollTo({ top: y, behavior: RM ? "auto" : "smooth" });
   };
@@ -130,12 +151,64 @@ export function initCore(opts: CoreOptions): Core {
       if (i >= 0) hooks.splice(i, 1);
     };
   };
-  let raf = 0;
+  /* The loop sleeps when nothing needs it: scrolling, pointer moves, resizes and wake() start it again. */
+  let raf = 0,
+    awakeUntil = 0,
+    lastY = -1;
   const loop = (t: number): void => {
-    if (lenis) lenis.raf(t);
+    if (lenis) {
+      /* Lenis moves by the time since its last frame. After a sleep or a dropped frame that would be one big jump */
+      if (lenis.time < t - 34) lenis.time = t - 17;
+      lenis.raf(t);
+    }
     const y = sy();
+    if (y !== lastY) {
+      lastY = y;
+      awakeUntil = Math.max(awakeUntil, performance.now() + 250);
+    }
     for (const h of hooks.slice()) h(y, t);
-    raf = requestAnimationFrame(loop);
+    raf = performance.now() < awakeUntil || lenis?.isScrolling === "smooth" ? requestAnimationFrame(loop) : 0;
+  };
+  const wake = (ms = 400): void => {
+    if (dead) return;
+    awakeUntil = Math.max(awakeUntil, performance.now() + ms);
+    if (!raf) raf = requestAnimationFrame(loop);
+  };
+  for (const type of ["scroll", "wheel", "resize"] as const) addEventListener(type, () => wake(), { passive: true, signal });
+  /* a window dragged across the line between the two editions needs the other one, unless something is being typed */
+  matchMedia(TOUCH_QUERY).addEventListener(
+    "change",
+    (e) =>
+      later(400, () => {
+        const typing = $$<HTMLInputElement | HTMLTextAreaElement>("input:not([type=range]),textarea").some((f) => f.value && f.value !== f.defaultValue);
+        if (e.matches !== TOUCH && e.matches === matchMedia(TOUCH_QUERY).matches && !typing) location.reload();
+      }),
+    { signal },
+  );
+  const enters = new Set<IntersectionObserver>();
+  const enter = (el: Element, fn: () => void, amount = 0.35): (() => void) => {
+    const o = new IntersectionObserver(
+      (es) => {
+        for (const e of es) {
+          const seen = e.intersectionRect.height;
+          const box = e.boundingClientRect;
+          if (!e.isIntersecting || seen < amount * Math.min(box.height, innerHeight)) continue;
+          /* a card that only peeks in from the side has not arrived yet */
+          if (e.intersectionRect.width < 0.5 * Math.min(box.width, innerWidth)) continue;
+          off();
+          fn();
+          return;
+        }
+      },
+      { threshold: [0, 0.05, 0.1, 0.2, 0.35, 0.5, 0.75, 1] },
+    );
+    const off = (): void => {
+      o.disconnect();
+      enters.delete(o);
+    };
+    enters.add(o);
+    o.observe(el);
+    return off;
   };
 
   /* the mark, reusable (most marks are rendered in JSX; this fills any empty [data-mark]) */
@@ -163,6 +236,7 @@ export function initCore(opts: CoreOptions): Core {
       my = e.clientY;
       seen = true;
       if (!FINE || RM) return;
+      wake(600);
       const m = e.target instanceof Element ? e.target.closest<HTMLElement>(".mag") : null;
       if (magEl && magEl !== m) {
         magEl.style.setProperty("--mx", "0px");
@@ -215,18 +289,20 @@ export function initCore(opts: CoreOptions): Core {
       if (!FINE) return;
       cx += (mx - cx) * 0.25;
       cy += (my - cy) * 0.25;
-      cur.style.setProperty("--cx", cx.toFixed(1) + "px");
-      cur.style.setProperty("--cy", cy.toFixed(1) + "px");
+      setVar(cur, "--cx", cx.toFixed(1) + "px");
+      setVar(cur, "--cy", cy.toFixed(1) + "px");
     });
   }
 
   /* header: tone and a frosted bar once you leave the top */
   let tone: string | null = null;
-  hooks.push((y) => {
+  let toned: HTMLElement[] = $$("[data-tone]");
+  /* first in the frame: it reads the layout, everything after it only writes */
+  hooks.unshift((y) => {
     let t = "light";
-    for (const s of $$("[data-tone]")) {
+    for (const s of toned) {
       // a page that has turned over is no longer under the header
-      if (s.closest(".gone")) continue;
+      if (s.closest(".gone,.covered")) continue;
       const r = s.getBoundingClientRect();
       if (r.top <= 36 && r.bottom > 36) {
         t = s.dataset.toneNow || s.dataset.tone || "light";
@@ -239,7 +315,7 @@ export function initCore(opts: CoreOptions): Core {
       /* the header's own attribute: [data-tone=dark] on <html> would turn the whole page's ink white */
       root.dataset.hdrTone = t;
     }
-    root.style.setProperty("--hb", y > 40 && !root.classList.contains("menu-open") ? "1" : "0");
+    setVar(root, "--hb", y > 40 && !root.classList.contains("menu-open") ? "1" : "0");
   });
 
   /* menu */
@@ -252,6 +328,7 @@ export function initCore(opts: CoreOptions): Core {
     const sp = $("span", mBtn);
     if (sp) sp.textContent = open ? S.close : S.menu;
     menu.inert = !open;
+    wake();
     if (open) {
       lenis?.stop();
       later(500, () => $("a", menu)?.focus({ preventScroll: true }));
@@ -367,7 +444,7 @@ export function initCore(opts: CoreOptions): Core {
     requestAnimationFrame(() =>
       requestAnimationFrame(() => {
         root.classList.add("arrived");
-        later(1000, () => root.classList.remove("arriving", "arrived"));
+        later(450, () => root.classList.remove("arriving", "arrived"));
       }),
     );
   };
@@ -393,14 +470,16 @@ export function initCore(opts: CoreOptions): Core {
       const sameDoc = norm(url.pathname) === norm(location.pathname) && url.search === location.search;
       const full = loc(url.pathname) !== loc(location.pathname);
       pending = url.pathname + url.search + url.hash;
-      root.classList.add("leaving");
-      later(1050, () => {
+      /* touch: go straight there. Desktop: a short veil that never makes the visitor wait for the animation */
+      const veil = !TOUCH;
+      if (veil) root.classList.add("leaving");
+      later(veil ? 280 : 0, () => {
         const to = pending;
         pending = null;
         if (!to) return;
         if (full) {
           try {
-            sessionStorage.setItem("bek-arrive", "1");
+            if (veil) sessionStorage.setItem("bek-arrive", "1");
           } catch {
             /* private mode */
           }
@@ -411,7 +490,7 @@ export function initCore(opts: CoreOptions): Core {
           const y = el ? el.getBoundingClientRect().top + sy() : 0;
           if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
           else scrollTo(0, y);
-          arriveIn();
+          if (veil) arriveIn();
         } else {
           opts.navigate(to);
           /* safety net: if the client navigation never lands (slow or failed fetch), the veil must not stay up */
@@ -443,7 +522,7 @@ export function initCore(opts: CoreOptions): Core {
   if (prog)
     hooks.push((y) => {
       const max = document.documentElement.scrollHeight - innerHeight;
-      prog.style.setProperty("--p", max > 0 ? clamp(y / max).toFixed(4) : "0");
+      setVar(prog, "--p", max > 0 ? clamp(y / max).toFixed(4) : "0");
     });
 
   /* 3.5 · drawings only wobble while they are on screen */
@@ -459,57 +538,6 @@ export function initCore(opts: CoreOptions): Core {
     });
   };
 
-  /* 2 · frozen → open: every heading arrives narrow and heavy; its last phrase opens up as you read it */
-  type Head = { h: HTMLElement; o: HTMLElement };
-  let heads: Head[] = [];
-  const scanHeads = (): void => {
-    heads = $$(".t-l, .t-xl")
-      .map((h): Head | null => {
-        let o = $(".fo", h) ?? $(".t-open", h);
-        if (!o) {
-          const tn = [...h.childNodes].reverse().find((n) => n.nodeType === 3 && (n.textContent ?? "").trim());
-          if (!tn) return null;
-          const m = (tn.textContent ?? "").match(/^([\s\S]*?)(\S+\s*)$/);
-          if (!m) return null;
-          o = document.createElement("span");
-          o.textContent = m[2];
-          tn.textContent = m[1];
-          tn.parentNode?.insertBefore(o, tn.nextSibling);
-        }
-        o.classList.add("fo");
-        return { h, o };
-      })
-      .filter((x): x is Head => x !== null);
-  };
-  const reserve = (): void =>
-    heads.forEach(({ h }) => {
-      h.style.minHeight = "";
-      h.style.setProperty("--fo", "0");
-      const a = h.offsetHeight;
-      h.style.setProperty("--fo", "1");
-      const b = h.offsetHeight;
-      h.style.minHeight = Math.max(a, b) + "px";
-    });
-  if (!RM) {
-    let rt: ReturnType<typeof setTimeout> | undefined;
-    addEventListener(
-      "resize",
-      () => {
-        clearTimeout(rt);
-        rt = setTimeout(reserve, 200);
-      },
-      { signal },
-    );
-    hooks.push(() => {
-      const vh = innerHeight;
-      for (const { h } of heads) {
-        const r = h.getBoundingClientRect();
-        if (r.bottom < -50 || r.top > vh + 50) continue;
-        h.style.setProperty("--fo", settle(clamp((vh * 0.82 - r.top) / (vh * 0.42))).toFixed(3));
-      }
-    });
-  }
-
   const ready: Promise<void> = document.fonts.ready.then(() => undefined);
 
   let firstPage = true;
@@ -524,19 +552,18 @@ export function initCore(opts: CoreOptions): Core {
       if (lenis) {
         lenis.resize();
         if (!location.hash) lenis.scrollTo(0, { immediate: true, force: true });
-      }
+      } else if (!location.hash) scrollTo(0, 0);
       if (root.classList.contains("leaving")) arriveIn();
     }
-    scanHeads();
-    if (!RM) reserve();
+    toned = $$("[data-tone]");
+    tone = null;
+    wake();
     void ready.then(() => {
       if (dead) return;
       pageTimers.push(setTimeout(watchIll, 60), setTimeout(watchIll, 900));
-      if (!RM) pageTimers.push(setTimeout(reserve, 120));
     });
     return () => {
       pageTimers.forEach(clearTimeout);
-      heads = [];
     };
   }
 
@@ -548,6 +575,7 @@ export function initCore(opts: CoreOptions): Core {
     timers.forEach(clearTimeout);
     timers.clear();
     io?.disconnect();
+    enters.forEach((o) => o.disconnect());
     lenis?.destroy();
     hooks.length = 0;
     root.classList.remove("menu-open", "leaving", "arriving", "arrived");
@@ -559,8 +587,11 @@ export function initCore(opts: CoreOptions): Core {
     RM,
     LITE,
     FINE,
+    TOUCH,
     tr,
-    lenis,
+    lenis: () => lenis,
+    wake,
+    enter,
     sy,
     scrollToY,
     hooks,
@@ -569,7 +600,6 @@ export function initCore(opts: CoreOptions): Core {
     ready,
     notes: NOTES,
     watchIll,
-    reserve,
     mountPage,
     destroy,
     alive: () => !dead,
@@ -583,6 +613,6 @@ export function initCore(opts: CoreOptions): Core {
     rng,
   };
   current = core;
-  raf = requestAnimationFrame(loop);
+  wake(1000);
   return core;
 }

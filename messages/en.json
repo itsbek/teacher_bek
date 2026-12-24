@@ -1,6 +1,10 @@
 {
   "site": {
     "skipLink": "Skip to content",
+    "bar": {
+      "label": "Quick contact",
+      "message": "Message Bek"
+    },
     "brand": "Teacher Bek",
     "homeLabel": "Teacher Bek, home",
     "navLabel": "Main",
@@ -133,7 +137,8 @@
       "why": "why",
       "voice": "I teach children and teenagers. This page follows one of them, from five to seventeen.",
       "hint": "grab the <b>why</b> and pull it →",
-      "whyAria": "Pull why to open the notebook"
+      "whyAria": "Pull why to open the notebook",
+      "cta": "Try a free week"
     },
     "wall": {
       "label": "Age 6",
@@ -148,9 +153,9 @@
     },
     "test": {
       "label": "Age 9 · In speaking tests I ask one easy question",
-      "taken": "Taken off the desk",
-      "cap": "A composite of answers I hear, not one student’s words. About eight in ten of my students tell me some version of this. That is not research; it is what I hear in my own classroom.",
-      "rel": "So I don’t pile on more. <em>I take something off.</em>"
+      "taken": "Problems taken off the desk",
+      "cap": "The question is easy. Answering in English is not. These are the problems that get in the way: a composite of what I hear in class, not one student’s words.",
+      "rel": "I take the problems off, <em>one by one.</em>"
     },
     "turn": {
       "label": "Age 11 · Here is a rule",
@@ -165,7 +170,7 @@
       "label": "Age 12",
       "heading": "Once the why lands, they start guessing. <open>Good.</open>",
       "resp": "Drag a word into the gap, or tap one.",
-      "note": "We don’t re-read lists. We play them back.",
+      "note": "I don’t make students re-read lists. I turn them into games.",
       "goed": "<b class=\"no\">Not quite, and a smart mistake.</b> You used the rule for regular verbs. English just forgot to be regular here.",
       "wented": "<b class=\"no\">Not quite, and even smarter.</b> You knew it was irregular, and added the rule anyway.",
       "went": "<b class=\"ok\">Yes.</b> And notice you had to pull it out of your head. That pull is the practice."
@@ -175,6 +180,7 @@
       "heading": "Same task. Three students. <open>Three ways in.</open>",
       "task": "The task: <b>{task}</b>",
       "hint": "keep scrolling →",
+      "hintTouch": "swipe the cards →",
       "who1": "The one who draws",
       "pv0": "Draw it badly. Then tell me everything I’d get wrong about it.",
       "who2": "The quiet one",
@@ -264,7 +270,7 @@
         "text": "Play first, speaking from the first lesson, and the reason behind every word before anyone has to remember it.",
         "steps": [
           "A game that needs the word",
-          "We ask why it works",
+          "I ask them why it works",
           "They use it to talk about themselves"
         ]
       },
@@ -324,7 +330,7 @@
       "q7": "What are your qualifications?",
       "a7": "I hold TESOL and PGCE qualifications. I have taught for four years, about 2,500 students in total.",
       "q8": "What does \"why-first\" teaching mean?",
-      "a8": "I explain what a piece of language is for before asking anyone to remember it, then we use it in games and conversation. <link>Read the approach.</link>"
+      "a8": "I explain what a piece of language is for before asking anyone to remember it, then I use it in games and conversation. <link>Read the approach.</link>"
     },
     "door": {
       "small": "Why I teach this way",
@@ -333,7 +339,7 @@
   },
   "approach": {
     "label": "Approach",
-    "h1": "<why>Why</why>-first teaching",
+    "h1": "<why>Why</why>-first <open>teaching</open>",
     "lede": "I explain what a piece of language is for before asking anyone to remember it. Here are five reasons, each with the research behind it.",
     "cue": "scroll through the five →",
     "r1": {
@@ -510,7 +516,7 @@
     },
     "shortTitle": "The short version",
     "short": [
-      "A place in a class is confirmed only when we have agreed on it directly.",
+      "A place in a class is confirmed only when I have confirmed it with you directly.",
       "Cancellation rules are given when you book. Repeated no-shows can lose the place.",
       "Please do not use this site or its forms for spam, abuse or anything unlawful.",
       "Questions about lessons or these terms: <zalo>Zalo</zalo> or <phone>+84 353 88 5757</phone>."

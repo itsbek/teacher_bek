@@ -11,7 +11,7 @@ interface HeaderProps {
 }
 
 /** Number of notebook pages in the story (lib/notebook/story.ts PAGES). */
-const STORY_PAGES = 9;
+const STORY_PAGES = 8;
 
 /**
  * Header + the full-screen menu (docs/v4/proto2/src/frag2/chrome.html). The menu button, the blue circle
@@ -59,7 +59,7 @@ export async function Header({ locale }: HeaderProps) {
           </button>
         </nav>
       </header>
-      <nav className="menu" id="menu" aria-label={t("menu.label")}>
+      <nav className="menu" id="menu" aria-label={t("menu.label")} data-lenis-prevent>
         <ol>
           {menuItems.map((m, i) => {
             const body = (

@@ -54,3 +54,6 @@ next-env.d.ts
 
 # Local reference/inspiration (downloaded sites, guides)
 guides/
+
+# mobile QA screenshots (npm run qa:mobile)
+qa-screenshots/

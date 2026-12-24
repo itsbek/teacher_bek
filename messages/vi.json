@@ -1,6 +1,10 @@
 {
   "site": {
     "skipLink": "Chuyển đến nội dung",
+    "bar": {
+      "label": "Liên hệ nhanh",
+      "message": "Nhắn thầy Bek"
+    },
     "brand": "Thầy Bek",
     "homeLabel": "Teacher Bek, trang chủ",
     "navLabel": "Chính",
@@ -133,7 +137,8 @@
       "why": "why",
       "voice": "Mình dạy trẻ em và thanh thiếu niên. Trang này theo chân một bạn nhỏ, từ năm tuổi đến mười bảy tuổi.",
       "hint": "nắm lấy chữ <b>why</b> và kéo →",
-      "whyAria": "Kéo chữ why để mở cuốn vở"
+      "whyAria": "Kéo chữ why để mở cuốn vở",
+      "cta": "Học thử tuần đầu miễn phí"
     },
     "wall": {
       "label": "6 tuổi",
@@ -148,9 +153,9 @@
     },
     "test": {
       "label": "9 tuổi · Trong bài kiểm tra nói, mình hỏi một câu rất dễ",
-      "taken": "Đã dọn khỏi bàn",
-      "cap": "Đây là tổng hợp những câu trả lời mình hay nghe, không phải lời của riêng một bạn nào. Khoảng tám trong mười bạn học của mình kể với mình một phiên bản nào đó của chuyện này. Đó không phải nghiên cứu; chỉ là điều mình nghe thấy trong chính lớp học của mình.",
-      "rel": "Nên mình không chất thêm lên bàn. <em>Mình dọn bớt đi.</em>"
+      "taken": "Khó khăn đã gỡ bỏ",
+      "cap": "Câu hỏi thì dễ, trả lời bằng tiếng Anh mới khó. Đây là những khó khăn làm các bạn khựng lại: tổng hợp từ những gì mình nghe trong lớp, không phải lời của riêng một bạn nào.",
+      "rel": "Mình gỡ bỏ <em>từng khó khăn một.</em>"
     },
     "turn": {
       "label": "11 tuổi · Đây là một quy tắc",
@@ -165,7 +170,7 @@
       "label": "12 tuổi",
       "heading": "Khi đã hiểu why, các bạn bắt đầu đoán. <open>Tốt.</open>",
       "resp": "Kéo một từ vào chỗ trống, hoặc chạm vào một từ.",
-      "note": "Chúng mình không đọc lại danh sách. Chúng mình chơi lại nó.",
+      "note": "Mình không bắt các bạn đọc lại danh sách. Mình biến nó thành trò chơi.",
       "goed": "<b class=\"no\">Chưa đúng, nhưng là một lỗi thông minh.</b> Bạn đã áp dụng quy tắc của động từ thường. Chỉ là ở chỗ này tiếng Anh quên không theo quy tắc.",
       "wented": "<b class=\"no\">Chưa đúng, và còn thông minh hơn nữa.</b> Bạn biết đây là động từ bất quy tắc, rồi vẫn thêm quy tắc vào.",
       "went": "<b class=\"ok\">Đúng rồi.</b> Và hãy để ý là bạn đã phải tự lôi nó ra từ trong đầu. Chính việc lôi ra ấy là luyện tập."
@@ -175,6 +180,7 @@
       "heading": "Cùng một bài. Ba bạn. <open>Ba lối vào.</open>",
       "task": "Bài tập: <b>{task}</b> (Hãy tả căn phòng của bạn.)",
       "hint": "cuộn tiếp →",
+      "hintTouch": "vuốt các thẻ sang →",
       "who1": "Bạn thích vẽ",
       "pv0": "Vẽ xấu cũng được. Rồi kể mình nghe tất cả những chỗ mình sẽ hiểu sai.",
       "who2": "Bạn ít nói",
@@ -264,7 +270,7 @@
         "text": "Chơi trước, nói ngay từ buổi đầu, và hiểu lý do của từng từ trước khi phải nhớ.",
         "steps": [
           "Một trò chơi cần dùng từ đó",
-          "Cùng hỏi vì sao nó như vậy",
+          "Mình hỏi các bạn vì sao nó như vậy",
           "Các bạn dùng nó để nói về chính mình"
         ]
       },
@@ -324,7 +330,7 @@
       "q7": "Trình độ của giáo viên là gì?",
       "a7": "Mình có chứng chỉ TESOL và PGCE. Mình đã dạy bốn năm, tổng cộng khoảng 2.500 học sinh.",
       "q8": "Dạy theo cách \"why-first\" nghĩa là gì?",
-      "a8": "Mình giải thích một mẩu ngôn ngữ dùng để làm gì trước khi bảo ai nhớ nó, rồi cả lớp dùng nó trong trò chơi và hội thoại. <link>Đọc về phương pháp.</link>"
+      "a8": "Mình giải thích một mẩu ngôn ngữ dùng để làm gì trước khi bảo ai nhớ nó, rồi mình đưa nó vào trò chơi và hội thoại. <link>Đọc về phương pháp.</link>"
     },
     "door": {
       "small": "Vì sao mình dạy như vậy",
@@ -333,7 +339,7 @@
   },
   "approach": {
     "label": "Phương pháp",
-    "h1": "Dạy theo cách <why>Why</why>-first",
+    "h1": "Dạy theo cách <why>Why</why><open>-first</open>",
     "lede": "Mình giải thích một mẩu ngôn ngữ dùng để làm gì trước khi bảo ai nhớ nó. Đây là năm lý do, mỗi lý do đều có nghiên cứu phía sau.",
     "cue": "cuộn qua năm lý do →",
     "r1": {
@@ -510,7 +516,7 @@
     },
     "shortTitle": "Tóm tắt ngắn",
     "short": [
-      "Chỗ trong lớp chỉ được xác nhận khi hai bên đã thống nhất trực tiếp.",
+      "Chỗ trong lớp chỉ được xác nhận khi mình đã xác nhận trực tiếp với bạn.",
       "Quy định hủy và đổi lịch được báo khi đăng ký. Vắng mặt nhiều lần có thể mất chỗ.",
       "Vui lòng không dùng trang web hay các biểu mẫu để spam, quấy rối hoặc làm điều trái pháp luật.",
       "Câu hỏi về lớp học hoặc các điều khoản: <zalo>Zalo</zalo> hoặc <phone>+84 353 88 5757</phone>."

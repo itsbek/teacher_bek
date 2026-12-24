@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { OpenEnd } from "@/components/site/OpenEnd";
 
 export interface LegalSection {
   /** "1. Information Collected": the number is split off and set in the margin */
@@ -24,7 +25,7 @@ export function LegalPage({ eyebrow, title, effective, intro, shortTitle, short,
     <main id="main" className="legal paper">
       <header className="lg-head">
         <p className="t-label">{eyebrow}</p>
-        <h1 className="t-xl">{title}</h1>
+        <h1 className="t-xl"><OpenEnd text={title} /></h1>
         <p className="t-hand lg-date">{effective}</p>
         <p className="t-voice lg-intro">{intro}</p>
       </header>

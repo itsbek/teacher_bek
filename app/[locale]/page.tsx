@@ -1,3 +1,4 @@
+import { OpenEnd } from "@/components/site/OpenEnd";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Image from "next/image";
@@ -9,7 +10,7 @@ import { breadcrumbNode, organizationNode, personNode, websiteNode } from "@/com
 import { Mark } from "@/components/notebook/Mark";
 import { StoryRuntime } from "@/components/notebook/StoryRuntime";
 import { NOTEBOOK } from "@/lib/notebook/content";
-import type { StoryStrings } from "@/lib/notebook/story";
+import type { StoryStrings } from "@/lib/notebook/scenes/ctx";
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -116,6 +117,9 @@ export default async function Page({ params }: Props) {
             </h1>
             <div className="hero-foot">
               <p className="t-voice">{t("cover.voice")}</p>
+              <a className="btn mag hero-cta" href="#talk" data-cur="say hi">
+                {t("cover.cta")}
+              </a>
               <p className="t-hand hero-hint">{t.rich("cover.hint", rich)}</p>
             </div>
           </section>
@@ -126,7 +130,7 @@ export default async function Page({ params }: Props) {
           <div className="stage">
             <div className="wall-copy">
               <p className="t-label">{t("wall.label")}</p>
-              <h2 className="t-l">{t("wall.heading")}</h2>
+              <h2 className="t-l"><OpenEnd text={t("wall.heading")} /></h2>
               <ol className="wall-lines t-voice">
                 <li>{t("wall.line1")}</li>
                 <li>{t("wall.line2")}</li>
@@ -162,7 +166,7 @@ export default async function Page({ params }: Props) {
           </div>
         </section>
 
-        {/* 3 · THE TEST — the week drops into a school bag; lift things out of it */}
+        {/* 3 · THE TEST — what makes English hard piles up on the desk; the problems come off one by one */}
         <section className="pin test paper under turns" id="test" data-tone="light" data-age="9">
           <div className="stage">
             <div className="test-head">
@@ -172,7 +176,7 @@ export default async function Page({ params }: Props) {
             <div className="bag desk" id="bag">
               <div className="bag-ill" id="bagIll" />
               <div className="tags" id="tags">
-                {N.week.map((w) => (
+                {N.problems.map((w) => (
                   <button key={w} type="button" className="tag" data-cur="drag">
                     {w}
                   </button>
@@ -182,7 +186,7 @@ export default async function Page({ params }: Props) {
             <div className="test-foot">
               <p className="taken t-label">
                 {`${t("test.taken")} `}
-                <b id="taken">{`0 / ${N.week.length}`}</b>
+                <b id="taken">{`0 / ${N.problems.length}`}</b>
               </p>
               <p className="cap">{t("test.cap")}</p>
               <p className="rel t-voice" id="rel">
@@ -273,7 +277,8 @@ export default async function Page({ params }: Props) {
                   <NoteMark id="wood" n={5} label={noteLabel("wood")} />
                 </h2>
                 <p className="t-voice">{t.rich("six.task", { ...rich, task: N.task })}</p>
-                <p className="t-hand">{t("six.hint")}</p>
+                <p className="t-hand"><span className="mouse-only">{t("six.hint")}</span>
+                  <span className="touch-only">{t("six.hintTouch")}</span></p>
               </div>
               <div className="panel p1">
                 <div>
@@ -311,36 +316,33 @@ export default async function Page({ params }: Props) {
                   <p className="spoken t-hand" id="spoken" />
                 </div>
               </div>
-            </div>
-          </div>
-        </section>
-
-        {/* 7 · DISTANCE — two sentences, one 'have' */}
-        <section className="pin keys paper under turns" id="dist" data-tone="light" data-age="15">
-          <div className="stage">
-            <div className="k-head">
-              <p className="t-label">{t("dist.label")}</p>
-              <h2 className="t-l">{t("dist.heading")}</h2>
-            </div>
-            <div className="k-pair">
-              <div className="k-s ka">
-                <div className="k-ill" />
-                <p className="k-en">{N.keys.a}</p>
-                {timeline(false)}
-                <p className="k-mean t-voice">{t("dist.meanA")}</p>
+              {/* a year later: two sentences, one 'have' */}
+              <div className="panel p4">
+                <div className="k-head">
+                  <p className="who t-label">{t("dist.label")}</p>
+                  <h3 className="pv pv0">{t("dist.heading")}</h3>
+                </div>
+              <div className="k-pair">
+                <div className="k-s ka">
+                  <div className="k-ill" />
+                  <p className="k-en">{N.keys.a}</p>
+                  {timeline(false)}
+                  <p className="k-mean t-voice">{t("dist.meanA")}</p>
+                </div>
+                <div className="k-s kb">
+                  <div className="k-ill" />
+                  <p className="k-en">
+                    {N.keys.bBefore}
+                    <b>{N.keys.bHave}</b>
+                    {N.keys.bAfter}
+                  </p>
+                  {timeline(true)}
+                  <p className="k-mean t-voice">{t("dist.meanB")}</p>
+                </div>
               </div>
-              <div className="k-s kb">
-                <div className="k-ill" />
-                <p className="k-en">
-                  {N.keys.bBefore}
-                  <b>{N.keys.bHave}</b>
-                  {N.keys.bAfter}
-                </p>
-                {timeline(true)}
-                <p className="k-mean t-voice">{t("dist.meanB")}</p>
+              <p className="k-why t-voice">{t.rich("dist.why", rich)}</p>
               </div>
             </div>
-            <p className="k-why t-voice">{t.rich("dist.why", rich)}</p>
           </div>
         </section>
 
@@ -370,31 +372,33 @@ export default async function Page({ params }: Props) {
 
         {/* 9 · ABOUT — the full portrait, uncropped and protected, over a drawn mark and an oversized name */}
         <section className="about paper under" id="about" data-tone="light" data-age="17">
-          <div className="ab-art">
-            <p className="ab-name" aria-hidden="true">
-              Bek
-            </p>
-            <div className="ab-mark" aria-hidden="true">
-              <Mark pathClass="am-p" dotClass="am-d" />
+          <div className="lay">
+            <div className="ab-art">
+              <p className="ab-name" aria-hidden="true">
+                Bek
+              </p>
+              <div className="ab-mark" aria-hidden="true">
+                <Mark pathClass="am-p" dotClass="am-d" />
+              </div>
+              <div className="ab-photo protect" role="img" aria-label={t("about.photoAria")} data-look="">
+                <i>
+                  <Image src="/og-image.jpg" alt="" fill loading="eager" sizes="(min-width: 1000px) 40vw, 90vw" style={{ objectFit: "cover", objectPosition: "50% 30%" }} draggable={false} />
+                </i>
+              </div>
             </div>
-            <div className="ab-photo protect" role="img" aria-label={t("about.photoAria")} data-look="">
-              <i>
-                <Image src="/og-image.jpg" alt="" fill sizes="(min-width: 1000px) 40vw, 90vw" style={{ objectFit: "cover", objectPosition: "50% 30%" }} draggable={false} />
-              </i>
+            <div className="ab-text">
+              <p className="t-label">{t("about.label")}</p>
+              <h2 className="t-l"><OpenEnd text={t("about.heading")} /></h2>
+              <p className="t-voice">{t("about.voice")}</p>
+              <ol className="beliefs">
+                {([1, 2, 3] as const).map((i) => (
+                  <li key={i}>
+                    <span className="t-hand">{t(`about.n${i}`)}</span>
+                    {t(`about.b${i}`)}
+                  </li>
+                ))}
+              </ol>
             </div>
-          </div>
-          <div className="ab-text">
-            <p className="t-label">{t("about.label")}</p>
-            <h2 className="t-l">{t("about.heading")}</h2>
-            <p className="t-voice">{t("about.voice")}</p>
-            <ol className="beliefs">
-              {([1, 2, 3] as const).map((i) => (
-                <li key={i}>
-                  <span className="t-hand">{t(`about.n${i}`)}</span>
-                  {t(`about.b${i}`)}
-                </li>
-              ))}
-            </ol>
           </div>
         </section>
 
@@ -409,6 +413,7 @@ export default async function Page({ params }: Props) {
               height={1024}
               sizes="(min-width: 1000px) 70vw, 100vw"
               id="roomImg"
+              loading="eager"
             />
             <svg className="room-trace" id="trace" viewBox="0 0 1536 1024" preserveAspectRatio="none" aria-hidden="true" />
           </div>

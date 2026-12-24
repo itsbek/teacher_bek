@@ -13,7 +13,7 @@ interface AgeChipProps {
 }
 
 /**
- * The "Page n / 9" chip in the header. Only the story (home) page has it; elsewhere an empty span keeps the
+ * The "Page n / 8" chip in the header. Only the story (home) page has it; elsewhere an empty span keeps the
  * header's three-part layout. lib/notebook/story.ts updates #age while you scroll.
  */
 export function AgeChip({ locale, page, cover, total }: AgeChipProps) {

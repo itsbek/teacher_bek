@@ -30,6 +30,7 @@ const REASONS = [
 const rich = {
   b: (c: ReactNode) => <b>{c}</b>,
   why: (c: ReactNode) => <span className="why-word">{c}</span>,
+  open: (c: ReactNode) => <span className="t-open">{c}</span>,
 };
 
 /** Approach: five reasons arrive five different ways (docs/v4/proto2/src/frag2/approach.body.html). */

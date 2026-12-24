@@ -56,7 +56,7 @@ interface Bubble {
 
 type Pending =
   | { kind: "chips"; opts: string[]; cls: string; resolve: (i: number) => void }
-  | { kind: "field"; type: "text" | "tel"; ph: string; optional: boolean; resolve: (v: string) => void }
+  | { kind: "field"; field: FieldKind; ph: string; resolve: (v: string) => void }
   | { kind: "summary" }
   | { kind: "after" }
   | null;
@@ -70,7 +70,17 @@ interface Collected {
 }
 
 const SEND_FLIGHT_MS = 1100;
-const TYPING_MS = 650;
+const TYPING_MS = 250;
+const HEADER_PX = 80;
+
+type FieldKind = "name" | "tel" | "note";
+
+/* The note travels inside `message` (server limit 2000, lib/leads/handler.ts), after the one-line greeting. */
+const FIELDS = {
+  name: { type: "text", autoComplete: "name", autoCapitalize: "words", enterKeyHint: "next", maxLength: 100 },
+  tel: { type: "tel", autoComplete: "tel", autoCapitalize: "off", enterKeyHint: "next", maxLength: 30 },
+  note: { type: "text", autoComplete: "off", autoCapitalize: "sentences", enterKeyHint: "done", maxLength: 500 },
+} as const;
 
 function BubbleView({ b }: { b: Bubble }) {
   const [shown, setShown] = useState(false);
@@ -95,24 +105,28 @@ function BubbleView({ b }: { b: Bubble }) {
 }
 
 function Field({
-  type,
+  kind,
   ph,
-  optional,
   S,
   onDone,
+  onFocus,
 }: {
-  type: "text" | "tel";
+  kind: FieldKind;
   ph: string;
-  optional: boolean;
   S: ChatStrings;
   onDone: (v: string) => void;
+  onFocus: () => void;
 }) {
   const input = useRef<HTMLInputElement>(null);
   const [err, setErr] = useState("");
+  const f = FIELDS[kind];
+  const optional = kind === "note";
   useEffect(() => {
+    // on touch the first field waits for a tap, so the keyboard never opens by itself
+    if (kind === "name" && document.documentElement.classList.contains("touch")) return;
     const id = setTimeout(() => input.current?.focus({ preventScroll: true }), 50);
     return () => clearTimeout(id);
-  }, []);
+  }, [kind]);
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const v = (input.current?.value ?? "").trim();
@@ -120,11 +134,11 @@ function Field({
       input.current?.focus();
       return;
     }
-    if (type === "tel" && v.replace(/\D/g, "").length < 9) {
+    if (kind === "tel" && v.replace(/\D/g, "").length < 9) {
       setErr(S.bad);
       return;
     }
-    if (type === "text" && !optional && v.length < 2) {
+    if (kind === "name" && v.length < 2) {
       setErr(S.badName);
       return;
     }
@@ -136,13 +150,12 @@ function Field({
         <input
           ref={input}
           className="inp"
-          type={type}
+          {...f}
           placeholder={ph}
-          inputMode={type === "tel" ? "tel" : undefined}
-          autoComplete={type === "tel" ? "tel" : "name"}
+          inputMode={kind === "tel" ? "tel" : undefined}
           aria-label={ph}
-          maxLength={type === "tel" ? 30 : 100}
           required={!optional}
+          onFocus={onFocus}
         />
         <button className="go mag" data-cur="send">
           {S.next} →
@@ -178,6 +191,8 @@ export function Chat({ locale, strings: S }: ChatProps) {
   const nextId = useRef(0);
   const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
   const ts = useTurnstile(active);
+  const answered = useRef(false);
+  const viewTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const wait = (ms: number) =>
     new Promise<void>((res) => {
@@ -188,18 +203,26 @@ export function Chat({ locale, strings: S }: ChatProps) {
       timers.current.add(id);
     });
 
-  const scrollIn = () => {
-    requestAnimationFrame(() => {
+  /* One scroll per step, once everything has stopped moving: the new answer area is on the page and, on a
+     phone, the keyboard has finished opening (visualViewport is what is left above it). Nothing moves before
+     the visitor's first answer, so reading past the chat is never pulled back. */
+  const scrollIn = (delay = 180) => {
+    if (!answered.current) return;
+    clearTimeout(viewTimer.current);
+    viewTimer.current = setTimeout(() => {
       const box = boxRef.current;
       if (!box) return;
-      const r = box.getBoundingClientRect();
-      if (r.bottom > innerHeight - 20) {
-        const y = r.bottom - innerHeight + 60;
-        const core = getCore();
-        if (core) core.scrollToY(core.sy() + y, 0.8);
-        else scrollBy(0, y);
-      }
-    });
+      const r = (box.querySelector(".fld") ?? box).getBoundingClientRect();
+      const vv = window.visualViewport;
+      const top = (vv?.offsetTop ?? 0) + HEADER_PX;
+      const bottom = (vv?.offsetTop ?? 0) + (vv?.height ?? innerHeight) - 16;
+      // bring the bottom into view, but never push the top under the header
+      const y = r.top < top ? r.top - top : Math.max(0, Math.min(r.bottom - bottom, r.top - top));
+      if (Math.abs(y) < 2) return;
+      const core = getCore();
+      if (core) core.scrollToY(core.sy() + y, 0.6);
+      else scrollBy(0, y);
+    }, delay);
   };
 
   const push = (who: "bek" | "me", text: string, typing = false): number => {
@@ -222,18 +245,18 @@ export function Chat({ locale, strings: S }: ChatProps) {
         cls,
         resolve: (i) => {
           setPending(null);
+          answered.current = true;
           push("me", opts[i]);
           resolve(i);
         },
       });
     });
-  const field = (type: "text" | "tel", ph: string, optional = false): Promise<string> =>
+  const field = (kind: FieldKind, ph: string): Promise<string> =>
     new Promise((resolve) => {
       setPending({
         kind: "field",
-        type,
+        field: kind,
         ph,
-        optional,
         resolve: (v) => {
           setPending(null);
           if (v) push("me", v);
@@ -261,13 +284,13 @@ export function Chat({ locale, strings: S }: ChatProps) {
     d.age = (await chips(ages, "ages")) + 5;
     await bek(S.name);
     if (!alive.current) return;
-    d.name = await field("text", S.namePh);
+    d.name = await field("name", S.namePh);
     await bek(S.phone);
     if (!alive.current) return;
     d.phone = await field("tel", S.phonePh);
     await bek(S.note);
     if (!alive.current) return;
-    d.note = await field("text", S.notePh, true);
+    d.note = await field("note", S.notePh);
     setActive(true);
     setPending({ kind: "summary" });
     scrollIn();
@@ -276,6 +299,10 @@ export function Chat({ locale, strings: S }: ChatProps) {
   useEffect(() => {
     alive.current = true;
     const t = timers.current;
+    const onKeyboard = () => {
+      if (boxRef.current?.contains(document.activeElement)) scrollIn();
+    };
+    window.visualViewport?.addEventListener("resize", onKeyboard);
     const host = chatRef.current?.parentElement;
     let io: IntersectionObserver | null = null;
     if (host) {
@@ -293,6 +320,8 @@ export function Chat({ locale, strings: S }: ChatProps) {
     return () => {
       alive.current = false;
       io?.disconnect();
+      window.visualViewport?.removeEventListener("resize", onKeyboard);
+      clearTimeout(viewTimer.current);
       t.forEach(clearTimeout);
       t.clear();
     };
@@ -351,10 +380,10 @@ export function Chat({ locale, strings: S }: ChatProps) {
 
   const zaloRow = (
     <div className="after-send">
-      <a className="cta mag" href={ZALO_URL} target="_blank" rel="noopener noreferrer" data-cur="say hi">
+      <a className="btn mag" href={ZALO_URL} target="_blank" rel="noopener noreferrer" data-cur="say hi">
         {S.zalo}
       </a>
-      <button type="button" className="cta2 mag" onClick={() => void copy()} data-cur="copy">
+      <button type="button" className="btn ghost mag" onClick={() => void copy()} data-cur="copy">
         {copied ? S.copied : S.copy}
       </button>
     </div>
@@ -378,7 +407,14 @@ export function Chat({ locale, strings: S }: ChatProps) {
           </div>
         )}
         {pending?.kind === "field" && (
-          <Field key={pending.ph} type={pending.type} ph={pending.ph} optional={pending.optional} S={S} onDone={pending.resolve} />
+          <Field
+            key={pending.field}
+            kind={pending.field}
+            ph={pending.ph}
+            S={S}
+            onDone={pending.resolve}
+            onFocus={() => scrollIn(450)}
+          />
         )}
         {pending?.kind === "summary" && (
           <div className="sum">

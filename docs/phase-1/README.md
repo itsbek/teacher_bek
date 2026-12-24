@@ -1,6 +1,6 @@
 # Phase 1 — Content and assets: owner kit
 
-Owner tasks for Phase 1 of REVAMP_PLAN.md (§8.1). Print the files you need. Work in the order below.
+Owner tasks for Phase 1 of REVAMP_PLAN.md (§8.1). That plan was removed on 2026-12-24; to read it: `git show 72c456f:REVAMP_PLAN.md`. Print the files you need. Work in the order below.
 
 | Order | File | What it is | Who | Time (estimate) |
 |---|---|---|---|---|
