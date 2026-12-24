@@ -435,7 +435,24 @@ async function chatJob(vp) {
       await page.waitForTimeout(150); // the field is replaced by the next question
     }
     step = "consent";
+    await page.locator("#cons").waitFor({ timeout: 8000 });
+    /* the page glides to the new step (Chat.tsx scrollIn): aim once it has been still for 300ms, as a reader would */
+    await page.evaluate(
+      () =>
+        new Promise((done) => {
+          const t0 = performance.now();
+          let y = scrollY,
+            since = t0;
+          const f = (now) => {
+            if (scrollY !== y) [y, since] = [scrollY, now];
+            if (now - since > 300 || now - t0 > 4000) done();
+            else requestAnimationFrame(f);
+          };
+          requestAnimationFrame(f);
+        }),
+    );
     await press(page.locator("#cons"));
+    if (!(await page.locator("#cons").isChecked())) throw new Error("a tap does not tick the consent box");
     step = "send";
     await press(page.locator("#send"));
     step = "after send";
