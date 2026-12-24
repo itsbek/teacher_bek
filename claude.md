@@ -7,6 +7,7 @@ Read `UIUXaudit.md` (repo root) before changing code. It is the shared task trac
 - Audience: parents of Vietnamese children and teens, and English-speaking visitors. Mobile and tablet are over 66% of users, so they come first.
 - Creative direction: "One student's English notebook, age 5 to 17." Paper, ink, handwriting, tape, one blue. Award-level craft, never a template look, but parents must read it with ease. The home page is the story.
 - Tone: professional teaching service. Warm and plain. No slang or jokes in site copy.
+- Voice: Bek teaches alone. Always "I / me / my" (Vietnamese "mình"), never "we / our / us" ("chúng mình", "chúng tôi") (owner, 2026-12-24).
 
 ## Stack (from package.json)
 - Next.js 15 (App Router), React 19, TypeScript strict. next-intl 3 with `en` (default) and `vi` only.

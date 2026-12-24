@@ -155,7 +155,7 @@
       "label": "9 tuổi · Trong bài kiểm tra nói, mình hỏi một câu rất dễ",
       "taken": "Khó khăn đã gỡ bỏ",
       "cap": "Câu hỏi thì dễ, trả lời bằng tiếng Anh mới khó. Đây là những khó khăn làm các bạn khựng lại: tổng hợp từ những gì mình nghe trong lớp, không phải lời của riêng một bạn nào.",
-      "rel": "Mình cùng các bạn gỡ bỏ <em>từng khó khăn một.</em>"
+      "rel": "Mình gỡ bỏ <em>từng khó khăn một.</em>"
     },
     "turn": {
       "label": "11 tuổi · Đây là một quy tắc",
@@ -170,7 +170,7 @@
       "label": "12 tuổi",
       "heading": "Khi đã hiểu why, các bạn bắt đầu đoán. <open>Tốt.</open>",
       "resp": "Kéo một từ vào chỗ trống, hoặc chạm vào một từ.",
-      "note": "Chúng mình không đọc lại danh sách. Chúng mình chơi lại nó.",
+      "note": "Mình không bắt các bạn đọc lại danh sách. Mình biến nó thành trò chơi.",
       "goed": "<b class=\"no\">Chưa đúng, nhưng là một lỗi thông minh.</b> Bạn đã áp dụng quy tắc của động từ thường. Chỉ là ở chỗ này tiếng Anh quên không theo quy tắc.",
       "wented": "<b class=\"no\">Chưa đúng, và còn thông minh hơn nữa.</b> Bạn biết đây là động từ bất quy tắc, rồi vẫn thêm quy tắc vào.",
       "went": "<b class=\"ok\">Đúng rồi.</b> Và hãy để ý là bạn đã phải tự lôi nó ra từ trong đầu. Chính việc lôi ra ấy là luyện tập."
@@ -270,7 +270,7 @@
         "text": "Chơi trước, nói ngay từ buổi đầu, và hiểu lý do của từng từ trước khi phải nhớ.",
         "steps": [
           "Một trò chơi cần dùng từ đó",
-          "Cùng hỏi vì sao nó như vậy",
+          "Mình hỏi các bạn vì sao nó như vậy",
           "Các bạn dùng nó để nói về chính mình"
         ]
       },
@@ -330,7 +330,7 @@
       "q7": "Trình độ của giáo viên là gì?",
       "a7": "Mình có chứng chỉ TESOL và PGCE. Mình đã dạy bốn năm, tổng cộng khoảng 2.500 học sinh.",
       "q8": "Dạy theo cách \"why-first\" nghĩa là gì?",
-      "a8": "Mình giải thích một mẩu ngôn ngữ dùng để làm gì trước khi bảo ai nhớ nó, rồi cả lớp dùng nó trong trò chơi và hội thoại. <link>Đọc về phương pháp.</link>"
+      "a8": "Mình giải thích một mẩu ngôn ngữ dùng để làm gì trước khi bảo ai nhớ nó, rồi mình đưa nó vào trò chơi và hội thoại. <link>Đọc về phương pháp.</link>"
     },
     "door": {
       "small": "Vì sao mình dạy như vậy",
@@ -516,7 +516,7 @@
     },
     "shortTitle": "Tóm tắt ngắn",
     "short": [
-      "Chỗ trong lớp chỉ được xác nhận khi hai bên đã thống nhất trực tiếp.",
+      "Chỗ trong lớp chỉ được xác nhận khi mình đã xác nhận trực tiếp với bạn.",
       "Quy định hủy và đổi lịch được báo khi đăng ký. Vắng mặt nhiều lần có thể mất chỗ.",
       "Vui lòng không dùng trang web hay các biểu mẫu để spam, quấy rối hoặc làm điều trái pháp luật.",
       "Câu hỏi về lớp học hoặc các điều khoản: <zalo>Zalo</zalo> hoặc <phone>+84 353 88 5757</phone>."

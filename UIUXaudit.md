@@ -122,6 +122,7 @@ If T3.1 is approved before T2.2–T2.4 start, build those three on its normal-fl
 | 2026-12-24 | Load jumps, photos | Opus | PR #6 | all | Owner report. Headings changed shape during load on every page (font swap, script restyling, the "why" demo): all three removed, headings are static server markup. The classroom photo was hidden behind a pencil drawing for 2.4s and easily missed, the portrait was lazy and uncovered by a script: both are now always visible and load early; the drawing (`scenes/room.ts`) is removed. New `load` check: 25 failures on the previous build at two sizes, 0 now. |
 | 2026-12-24 | Laptop fit | Opus | PR #6 | desktop | Owner report: text at the bottom left cut off. Pinned pages were sized by window width only; at ten real laptop window sizes, 116 places were cut or under the header (desk page by up to 360px). Now sized by height too: 0. New `fit` check. |
 | 2026-12-24 | Pull "why", sketch, desk story | Opus | PR #6 | all | Owner report. Pulling "why" stopped before the cover turned and a click did nothing (sleeping frame loop): fixed, new `pull` check. The classroom sketch is back; it starts as the frame peeks in and hurries if the reader scrolls on. The desk now holds English problems that come off one by one (en, vi); the "eight in ten" claim is gone; the desk is large enough to read on laptops. |
+| 2026-12-24 | Voice: "I", never "we" | Opus | PR #6 | all | Owner report. Every "we" in the site copy rewritten as "I" (en, vi). |
 
 ### Before and after, 2026-12-24
 
