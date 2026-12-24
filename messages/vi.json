@@ -153,9 +153,9 @@
     },
     "test": {
       "label": "9 tuổi · Trong bài kiểm tra nói, mình hỏi một câu rất dễ",
-      "taken": "Đã dọn khỏi bàn",
-      "cap": "Đây là tổng hợp những câu trả lời mình hay nghe, không phải lời của riêng một bạn nào. Khoảng tám trong mười bạn học của mình kể với mình một phiên bản nào đó của chuyện này. Đó không phải nghiên cứu; chỉ là điều mình nghe thấy trong chính lớp học của mình.",
-      "rel": "Nên mình không chất thêm lên bàn. <em>Mình dọn bớt đi.</em>"
+      "taken": "Khó khăn đã gỡ bỏ",
+      "cap": "Câu hỏi thì dễ, trả lời bằng tiếng Anh mới khó. Đây là những khó khăn làm các bạn khựng lại: tổng hợp từ những gì mình nghe trong lớp, không phải lời của riêng một bạn nào.",
+      "rel": "Mình cùng các bạn gỡ bỏ <em>từng khó khăn một.</em>"
     },
     "turn": {
       "label": "11 tuổi · Đây là một quy tắc",

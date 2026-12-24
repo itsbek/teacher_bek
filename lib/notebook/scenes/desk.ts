@@ -189,7 +189,7 @@ export function desk(c: Ctx) {
       count();
       step();
     },
-    /** 0 nothing has landed → 1 the whole week is on the desk */
+    /** 0 nothing has landed → 1 every problem is on the desk */
     fill(k: number): void {
       if (k === drop) return;
       drop = k;

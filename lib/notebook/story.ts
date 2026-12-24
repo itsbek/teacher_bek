@@ -12,6 +12,7 @@ import { desk } from "./scenes/desk";
 import { door } from "./scenes/door";
 import { guess } from "./scenes/guess";
 import { threeWays, twoSentences } from "./scenes/students";
+import { room } from "./scenes/room";
 import { pageCount, PAGES } from "./scenes/pages";
 
 const ORDER = ["cover", ...PAGES];
@@ -32,6 +33,7 @@ export function mountStory(B: Core, S: StoryStrings): () => void {
   const own = ownWords(c);
   const heads = pageHeads(c);
   const showPage = pageCount(c);
+  room(c);
 
   const secs = ORDER.map((id) => need("#" + id));
   [...need("main").children].forEach((el, i, all) => ((el as HTMLElement).style.zIndex = String(all.length - i)));

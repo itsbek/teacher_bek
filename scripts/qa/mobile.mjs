@@ -1,7 +1,7 @@
 /* Mobile / tablet QA against a running server:  npm run qa:mobile
    BASE_URL   server to test (default http://localhost:3000)
    --viewports=390x844,1440x900   --pages=home,classes,approach,students   --locales=en,vi
-   --checks=overflow,clip,text,tap,swipe,menu,chat,bar,turn,steady,load,fit,idle,cls,resize
+   --checks=overflow,clip,text,tap,swipe,menu,chat,bar,turn,steady,load,pull,fit,idle,cls,resize
    --cpu=4 (throttle for idle)    --jobs=12   --out=qa-screenshots    --no-shots    --strict (skipped also fails)
    Nothing leaves the machine: other origins are blocked and /api/** is mocked. Exit code 1 on any failure. */
 import { chromium } from "playwright";
@@ -34,7 +34,7 @@ const PATHS = { home: "", classes: "/classes", approach: "/approach", students: 
 const VIEWPORTS = list("viewports", ALL_VIEWPORTS);
 const PAGES = list("pages", Object.keys(PATHS));
 const LOCALES = list("locales", ["en", "vi"]);
-const CHECKS = list("checks", ["overflow", "clip", "text", "tap", "swipe", "menu", "chat", "bar", "turn", "steady", "load", "fit", "idle", "cls", "resize"]);
+const CHECKS = list("checks", ["overflow", "clip", "text", "tap", "swipe", "menu", "chat", "bar", "turn", "steady", "load", "pull", "fit", "idle", "cls", "resize"]);
 const CPU = Number(args.cpu || 4);
 const JOBS = Number(args.jobs || Math.min(12, availableParallelism()));
 const OUT = path.resolve(String(args.out || "qa-screenshots"));
@@ -637,26 +637,66 @@ async function loadJob(vp, locale, pageName) {
   };
   const { page, context } = await open(vp, `/${locale}${PATHS[pageName]}`, { init });
   await page.waitForTimeout(3000);
+  /* walk to each photo like a reader, give the drawing its two seconds, and the photo must be there */
+  const photos = [];
+  if (pageName === "home")
+    for (const sel of [".ab-photo", ".room-photo"]) {
+      for (let i = 0; i < 80; i++) {
+        const top = await page.evaluate((s) => document.querySelector(s).getBoundingClientRect().top / innerHeight, sel);
+        if (top < 0.6) break;
+        await page.mouse.wheel(0, top > 3 ? 1500 : 250);
+        await page.waitForTimeout(60);
+      }
+      await page.waitForTimeout(2600);
+      photos.push(
+        await page.evaluate((s) => {
+          const i = document.querySelector(`${s} img`);
+          if (!i.naturalWidth) return `${s} has not loaded`;
+          for (let e = i; e && e.tagName !== "SECTION"; e = e.parentElement) {
+            const c = getComputedStyle(e);
+            if (+c.opacity < 1 || c.visibility === "hidden" || c.display === "none" || c.clipPath !== "none") return `${s} is still covered after 2.6s`;
+          }
+          return null;
+        }, sel),
+      );
+    }
   const r = await page.evaluate(() => ({
     moved: [...window.__shapes].filter(([, s]) => s.size > 1).map(([e, s]) => `"${e.textContent.trim().slice(0, 24)}" ${[...s].join(" > ")}`),
     swap: [...document.fonts].filter((f) => !/fallback/i.test(f.family) && f.display !== "block").map((f) => f.family),
-    photos: ["og-image", "class.jpg"].map((n) => {
-      const i = [...document.images].find((x) => x.src.includes(n));
-      if (!i) return `${n} is not on the page`;
-      if (!i.naturalWidth) return `${n} has not loaded`;
-      for (let e = i; e && e.tagName !== "SECTION"; e = e.parentElement) {
-        const c = getComputedStyle(e);
-        if (+c.opacity < 1 || c.visibility === "hidden" || c.display === "none" || c.clipPath !== "none") return `${n} is covered`;
-      }
-      return null;
-    }),
   }));
   const where = `${locale} ${pageName}`;
   if (r.moved.length) fail("load", vp, `${where}: heading changes shape by itself: ${r.moved.slice(0, 2).join("; ")}`);
   if (r.swap.length) fail("load", vp, `${where}: font swaps after the first paint: ${[...new Set(r.swap)].join(", ")}`);
-  const lost = pageName === "home" ? r.photos.filter(Boolean) : [];
+  const lost = pageName === "home" ? photos.filter(Boolean) : [];
   if (lost.length) fail("load", vp, `${where}: photo ${lost.join("; ")}`);
   if (!r.moved.length && !r.swap.length && !lost.length) pass("load", vp);
+  await context.close();
+}
+
+/* the cover promises "grab the why and pull it": a pull and a click must both open the notebook */
+async function pullJob(vp, act) {
+  const { page, context, width } = await open(vp, `/${LOCALES[0]}?noload`);
+  await page.waitForTimeout(1200);
+  const box = await page.locator("#why").boundingBox();
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+  await page.mouse.move(x, y);
+  /* long enough for the frame loop to fall asleep */
+  await page.waitForTimeout(1200);
+  await page.mouse.down();
+  let grown = 1;
+  if (act === "pull") {
+    for (let i = 1; i <= 12; i++) {
+      await page.mouse.move(x + (width * 0.2 * i) / 12, y);
+      await page.waitForTimeout(20);
+    }
+    grown = (await page.locator("#why").boundingBox()).width / box.width;
+  }
+  await page.mouse.up();
+  await page.waitForTimeout(3600);
+  const sees = await page.evaluate(() => document.elementsFromPoint(innerWidth * 0.2, innerHeight / 2).map((e) => e.closest("main > *")?.id).find(Boolean));
+  if (act === "pull" && grown < 1.2) fail("pull", vp, "the word does not stretch when it is pulled");
+  else if (sees !== "wall") fail("pull", vp, `a ${act} on "why" does not open the notebook (still on ${sees})`);
+  else pass("pull", vp);
   await context.close();
 }
 
@@ -881,6 +921,7 @@ for (const vp of VIEWPORTS) {
   if (has("turn")) for (const p of ["home", "classes", "approach"].filter((p) => PAGES.includes(p))) parallel.push(["turn", vp, () => turnJob(vp, p)]);
   if (has("steady")) for (const p of ["home", "classes", "approach"].filter((p) => PAGES.includes(p))) parallel.push(["steady", vp, () => steadyJob(vp, p)]);
   if (has("load")) for (const l of LOCALES) for (const p of PAGES) parallel.push(["load", vp, () => loadJob(vp, l, p)]);
+  if (has("pull") && PAGES.includes("home")) for (const a of ["pull", "click"]) parallel.push(["pull", vp, () => pullJob(vp, a)]);
   if (has("fit") && MOUSE.has(vp)) for (const l of LOCALES) for (const p of ["home", "classes", "approach"].filter((p) => PAGES.includes(p))) parallel.push(["fit", vp, () => fitJob(vp, l, p)]);
   if (has("chat")) parallel.push(["chat", vp, () => chatJob(vp)]);
   if (has("cls")) for (const p of PAGES) parallel.push(["cls", vp, () => clsJob(vp, p)]);

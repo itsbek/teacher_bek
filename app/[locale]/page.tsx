@@ -166,7 +166,7 @@ export default async function Page({ params }: Props) {
           </div>
         </section>
 
-        {/* 3 · THE TEST — the week drops into a school bag; lift things out of it */}
+        {/* 3 · THE TEST — what makes English hard piles up on the desk; the problems come off one by one */}
         <section className="pin test paper under turns" id="test" data-tone="light" data-age="9">
           <div className="stage">
             <div className="test-head">
@@ -176,7 +176,7 @@ export default async function Page({ params }: Props) {
             <div className="bag desk" id="bag">
               <div className="bag-ill" id="bagIll" />
               <div className="tags" id="tags">
-                {N.week.map((w) => (
+                {N.problems.map((w) => (
                   <button key={w} type="button" className="tag" data-cur="drag">
                     {w}
                   </button>
@@ -186,7 +186,7 @@ export default async function Page({ params }: Props) {
             <div className="test-foot">
               <p className="taken t-label">
                 {`${t("test.taken")} `}
-                <b id="taken">{`0 / ${N.week.length}`}</b>
+                <b id="taken">{`0 / ${N.problems.length}`}</b>
               </p>
               <p className="cap">{t("test.cap")}</p>
               <p className="rel t-voice" id="rel">
@@ -402,7 +402,7 @@ export default async function Page({ params }: Props) {
           </div>
         </section>
 
-        {/* 10 · THE ROOM — the photograph, always visible */}
+        {/* 10 · THE ROOM — a drawing of the room turns into the photograph */}
         <section className="room paper" id="room" data-tone="light" data-age="17">
           <h2 className="t-l">{t.rich("room.heading", rich)}</h2>
           <div className="room-photo" data-look="">
@@ -415,6 +415,7 @@ export default async function Page({ params }: Props) {
               id="roomImg"
               loading="eager"
             />
+            <svg className="room-trace" id="trace" viewBox="0 0 1536 1024" preserveAspectRatio="none" aria-hidden="true" />
           </div>
           <div className="room-text">
             <p className="t-voice">{t("room.voice")}</p>

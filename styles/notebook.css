@@ -90,13 +90,13 @@ html:not(.touch) .wall .t-l{font-size:clamp(36px,min(6.4vw,11vh),112px)}
 html:not(.touch) .wall .nb-wrap{bottom:56px}
 html:not(.touch) .wall-copy{gap:clamp(10px,2vh,18px)}
 html:not(.touch) .wall-lines{font-size:clamp(19px,min(2.4vw,3.8vh),36px)}
-html:not(.touch) .test .stage{padding:var(--top) var(--m) var(--foot);gap:clamp(6px,1.4vh,12px)}
-html:not(.touch) .test-head{display:grid;gap:clamp(6px,1.4vh,14px)}
-html:not(.touch) .test-q{font-size:clamp(36px,min(6vw,10vh),104px)}
-html:not(.touch) .test .bag.desk{width:clamp(170px,calc((100vh - 420px) * 1.1),600px)}
-html:not(.touch) .test-foot{grid-template-columns:1fr 1fr;column-gap:clamp(32px,5vw,80px);align-items:end}
-html:not(.touch) .test-foot .taken{grid-column:1/-1}
-html:not(.touch) .test-foot .rel{font-size:clamp(22px,min(2.2vw,3.6vh),34px);padding-bottom:10px}
+/* the desk: words on the left, a desk big enough to read the notes on the right */
+html:not(.touch) .test .stage{grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-rows:auto 1fr;column-gap:clamp(28px,4vw,72px);row-gap:clamp(14px,3vh,32px);padding:clamp(84px,14vh,150px) var(--m) var(--foot)}
+html:not(.touch) .test-head{display:grid;gap:clamp(8px,1.6vh,16px)}
+html:not(.touch) .test-q{font-size:clamp(36px,min(5.2vw,9.4vh),96px)}
+html:not(.touch) .test .bag.desk{grid-column:2;grid-row:1/3;align-self:end;width:min(100%,calc((100vh - 176px) * 1.1),680px)}
+html:not(.touch) .test-foot{align-content:start;gap:clamp(8px,1.6vh,16px)}
+html:not(.touch) .test-foot .rel{font-size:clamp(24px,min(2.5vw,4.2vh),40px)}
 html:not(.touch) .turn .explain{padding:var(--top) var(--m) var(--foot);gap:clamp(8px,2vh,26px)}
 html:not(.touch) .turn .explain .big{font-size:clamp(30px,min(5.4vw,calc(11.6vh - 29px)),92px)}
 html:not(.touch) .dogs{--dog:clamp(84px,min(13vw,19vh),200px);--dog-s:clamp(68px,min(10vw,14.5vh),150px)}

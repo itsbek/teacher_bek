@@ -153,9 +153,9 @@
     },
     "test": {
       "label": "Age 9 · In speaking tests I ask one easy question",
-      "taken": "Taken off the desk",
-      "cap": "A composite of answers I hear, not one student’s words. About eight in ten of my students tell me some version of this. That is not research; it is what I hear in my own classroom.",
-      "rel": "So I don’t pile on more. <em>I take something off.</em>"
+      "taken": "Problems taken off the desk",
+      "cap": "The question is easy. Answering in English is not. These are the problems that get in the way: a composite of what I hear in class, not one student’s words.",
+      "rel": "We take the problems off, <em>one by one.</em>"
     },
     "turn": {
       "label": "Age 11 · Here is a rule",

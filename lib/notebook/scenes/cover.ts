@@ -1,6 +1,7 @@
 /* 1 · cover: "why" stretches when it is pulled, and opens the notebook when it is pulled far enough */
 import type { Ctx } from "./ctx";
 import { pageTop } from "./ctx";
+import { TURN } from "../peel";
 import { $, $$, clamp, need, release, setVar } from "../util";
 
 export function cover(c: Ctx) {
@@ -15,7 +16,8 @@ export function cover(c: Ctx) {
   $$(".hx", hero).forEach((h) => setVar(h, "--d", h.dataset.dir ?? "0"));
   const open = (): void => {
     const w = $("#wall");
-    if (w) B.scrollToY(pageTop(w), 1.4);
+    /* desktop: the next page lies under the cover, so scroll until the cover has turned all the way over */
+    if (w) B.scrollToY(pageTop(w) + (B.TOUCH || B.RM ? 0 : innerHeight * TURN + 2), 1.8);
   };
   const paint = (): void => {
     setVar(why, "--pull", pull.toFixed(3));
@@ -62,7 +64,7 @@ export function cover(c: Ctx) {
     });
     c.on(why, "pointerup", (e) => {
       const tap = Math.abs(e.clientX - px0) < 6;
-      const far = pull > 0.62;
+      const far = pull > 0.35;
       pulling = false;
       if (far) open();
       else if (tap) demo(open);

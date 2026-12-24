@@ -57,29 +57,28 @@ export const NOTEBOOK = {
   /** handwritten page headings: [text, hand, jitter] — the hand grows up with the student */
   heads: {
     wall: ["learn by friday!", "print", 0.9],
-    test: ["My week", "print", 0.6],
+    test: ["too hard!", "print", 0.6],
     turn: ["a / an / the", "casual", 0.45],
     wrong: ["Past simple", "casual", 0.35],
     six: ["My room", "casual", 0.25],
     own: ["Free writing", "cursive", 0.12],
   },
   question: "Tell me about your week.",
-  /** a Vietnamese nine-year-old's week, as they say it in an English speaking test: school, extra classes,
-      the after-school activities parents book, food, family, phone, tests, and the sleep that is left over.
-      Each one is a sticky note tossed onto the study desk. */
-  week: [
-    "School at 7.",
-    "Extra maths.",
-    "Homework.",
-    "Piano.",
-    "Swimming.",
-    "Badminton.",
-    "Bánh mì.",
-    "Milk tea.",
-    "Phone games.",
-    "Grandma's on Sunday.",
-    "Maths test Friday.",
-    "Sleep, I think.",
+  /** what stands between a nine-year-old and an easy answer: the English problems, in the child's own words.
+      Each one is a sticky note on the study desk, and the class takes them off */
+  problems: [
+    "a or the?",
+    "In, on or at?",
+    "Goed? Went?",
+    "Word order.",
+    "I'm too shy.",
+    "Th… th…",
+    "They talk too fast.",
+    "I forget the words.",
+    "Is this the past?",
+    "What if I'm wrong?",
+    "Long sentences.",
+    "I can't say it.",
   ],
   rule: { before: "Use ", a: "a", mid: " before singular countable nouns. Use ", the: "the", after: " for specific nouns." },
   knob: "why?",

@@ -12,6 +12,7 @@ import { desk } from "./scenes/desk";
 import { door } from "./scenes/door";
 import { guess } from "./scenes/guess";
 import { threeWays, twoSentences } from "./scenes/students";
+import { room } from "./scenes/room";
 import { pageCount, PAGES } from "./scenes/pages";
 
 const ORDER = ["cover", ...PAGES];
@@ -29,6 +30,7 @@ export function mountTouchStory(B: Core, S: StoryStrings): () => void {
   const own = ownWords(c);
   const heads = pageHeads(c);
   const showPage = pageCount(c);
+  room(c);
   const secs = ORDER.map((id) => need("#" + id));
 
   /* the introduction to the three students stands above their cards instead of being the first one */

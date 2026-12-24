@@ -138,6 +138,8 @@ export function initCore(opts: CoreOptions): Core {
     });
   const sy = (): number => (lenis ? lenis.animatedScroll : scrollY);
   const scrollToY = (y: number, d = 1.4): void => {
+    /* the loop may be asleep: without a frame Lenis would never move */
+    wake();
     if (lenis) lenis.scrollTo(y, { duration: d, easing: release });
     else scrollTo({ top: y, behavior: RM ? "auto" : "smooth" });
   };
