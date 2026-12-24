@@ -371,31 +371,33 @@ export default async function Page({ params }: Props) {
 
         {/* 9 · ABOUT — the full portrait, uncropped and protected, over a drawn mark and an oversized name */}
         <section className="about paper under" id="about" data-tone="light" data-age="17">
-          <div className="ab-art">
-            <p className="ab-name" aria-hidden="true">
-              Bek
-            </p>
-            <div className="ab-mark" aria-hidden="true">
-              <Mark pathClass="am-p" dotClass="am-d" />
+          <div className="lay">
+            <div className="ab-art">
+              <p className="ab-name" aria-hidden="true">
+                Bek
+              </p>
+              <div className="ab-mark" aria-hidden="true">
+                <Mark pathClass="am-p" dotClass="am-d" />
+              </div>
+              <div className="ab-photo protect" role="img" aria-label={t("about.photoAria")} data-look="">
+                <i>
+                  <Image src="/og-image.jpg" alt="" fill sizes="(min-width: 1000px) 40vw, 90vw" style={{ objectFit: "cover", objectPosition: "50% 30%" }} draggable={false} />
+                </i>
+              </div>
             </div>
-            <div className="ab-photo protect" role="img" aria-label={t("about.photoAria")} data-look="">
-              <i>
-                <Image src="/og-image.jpg" alt="" fill sizes="(min-width: 1000px) 40vw, 90vw" style={{ objectFit: "cover", objectPosition: "50% 30%" }} draggable={false} />
-              </i>
+            <div className="ab-text">
+              <p className="t-label">{t("about.label")}</p>
+              <h2 className="t-l">{t("about.heading")}</h2>
+              <p className="t-voice">{t("about.voice")}</p>
+              <ol className="beliefs">
+                {([1, 2, 3] as const).map((i) => (
+                  <li key={i}>
+                    <span className="t-hand">{t(`about.n${i}`)}</span>
+                    {t(`about.b${i}`)}
+                  </li>
+                ))}
+              </ol>
             </div>
-          </div>
-          <div className="ab-text">
-            <p className="t-label">{t("about.label")}</p>
-            <h2 className="t-l">{t("about.heading")}</h2>
-            <p className="t-voice">{t("about.voice")}</p>
-            <ol className="beliefs">
-              {([1, 2, 3] as const).map((i) => (
-                <li key={i}>
-                  <span className="t-hand">{t(`about.n${i}`)}</span>
-                  {t(`about.b${i}`)}
-                </li>
-              ))}
-            </ol>
           </div>
         </section>
 

@@ -95,25 +95,15 @@ export function unpeel(stage: HTMLElement): void {
   }
 }
 
-/* While a page turns, the page underneath must lie still, as in a real notebook. In the scroll flow it is still
-   rising into place, so it is held at the top by exactly the distance it still has to travel (`top`). */
-const held = new WeakMap<HTMLElement, number>();
-
-export function holdUnder(under: HTMLElement | null, top: number): void {
-  if (!under) return;
-  const want = top > 0 ? -top : 0;
-  if (Math.abs(want - (held.get(under) ?? 0)) < 0.5 && want !== 0) return;
-  if (want === 0 && !held.get(under)) return;
-  held.set(under, want);
-  under.style.translate = want ? `0 ${want.toFixed(1)}px` : "";
-}
-
-/** One turning page. `left`: how far its bottom edge is below the bottom of the screen; `next`: top of the page below;
-    W, H: size of the page; vh: height of the screen */
-export function turnPage(el: HTMLElement, stage: HTMLElement, under: HTMLElement | null, left: number, next: number, W: number, H: number, vh: number): void {
-  const reach = vh * 0.55;
+/** One turning page. `left`: how far its bottom edge is below the bottom of the screen; W, H: size of the page;
+    vh: height of the screen. The page underneath is already in place: CSS pins it (notebook.css, .under), so no
+    script moves it and it cannot shake. */
+export function turnPage(el: HTMLElement, stage: HTMLElement, left: number, W: number, H: number, vh: number): void {
+  const reach = vh * TURN;
   const to = left >= reach ? 0 : left <= -vh ? 1 : settle(clamp(1 - left / reach));
   peel(stage, to, W, H);
-  holdUnder(under, to > 0 && to < 1 ? next : 0);
   el.classList.toggle("gone", to > 0.995);
 }
+
+/** How long a page turn lasts, in screens of scrolling. Same number as --turn in notebook.css */
+export const TURN = 0.55;

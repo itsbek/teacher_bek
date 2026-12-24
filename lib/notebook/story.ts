@@ -3,7 +3,7 @@
    (story-touch.ts). Markup: app/[locale]/page.tsx. mountStory() returns a cleanup that removes all it added. */
 import type { Core } from "./core";
 import { $, $$, clamp, need, pop, release, seg, settle, setVar } from "./util";
-import { turnPage, holdUnder, unpeel } from "./peel";
+import { TURN, turnPage, unpeel } from "./peel";
 import { makeCtx, pageTop, type StoryStrings } from "./scenes/ctx";
 import { cover } from "./scenes/cover";
 import { notebook, ownWords, pageHeads, type PageHead } from "./scenes/writing";
@@ -59,7 +59,11 @@ export function mountStory(B: Core, S: StoryStrings): () => void {
     own.build();
     written = heads.build();
     table.measure();
-    geo = secs.map((el, i) => ({ top: pageTop(el), h: el.offsetHeight, pw: stages[i].clientWidth, ph: stages[i].clientHeight }));
+    /* a page lies still under the turning one for TURN screens before its own scene starts */
+    geo = secs.map((el, i) => {
+      const lead = !RM && el.classList.contains("under") ? vh * TURN : 0;
+      return { top: pageTop(el) + lead, h: el.offsetHeight - lead, pw: stages[i].clientWidth, ph: stages[i].clientHeight };
+    });
     const a = book.el.getBoundingClientRect(),
       b = stages[1].getBoundingClientRect(),
       w = why.getBoundingClientRect();
@@ -146,7 +150,7 @@ export function mountStory(B: Core, S: StoryStrings): () => void {
         const at = g.top - y;
         if (at <= vh * 0.5) page = i;
         /* pinned pages turn; the last two simply scroll */
-        if (i < TURNS) turnPage(secs[i], stages[i], secs[i + 1], at + g.h - vh, geo[i + 1].top - y, g.pw, g.ph, vh);
+        if (i < TURNS) turnPage(secs[i], stages[i], at + g.h - vh, g.pw, g.ph, vh);
         const near = at < vh * 1.3 && at + g.h > -vh * 0.2;
         secs[i].classList.toggle("onscreen", near);
         if (near) scene[id]?.(clamp(-at / Math.max(1, g.h - vh)), secs[i]);
@@ -195,7 +199,6 @@ export function mountStory(B: Core, S: StoryStrings): () => void {
   return () => {
     clearTimeout(rz);
     stages.forEach(unpeel);
-    secs.forEach((s) => holdUnder(s, 0));
     c.dispose();
   };
 }

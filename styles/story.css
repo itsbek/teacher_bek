@@ -135,7 +135,7 @@
 .own .cap{font:400 16px/1.55 var(--sans);color:var(--ink-2)}
 
 /* 9 about: the full portrait, layered */
-.about{position:relative;padding:clamp(90px,14vh,150px) var(--m);display:grid;gap:clamp(36px,6vw,96px);align-items:center;overflow:clip}
+.about{--lay-pad:clamp(90px,14vh,150px);position:relative;padding:var(--lay-pad) var(--m);display:grid;gap:clamp(36px,6vw,96px);align-items:center;overflow:clip}
 .about{grid-template-columns:5fr 6fr}
 .ab-art{position:relative;justify-self:center;width:min(500px,74vw,56svh);aspect-ratio:2/3;margin:6vh 0}
 .ab-name{position:absolute;transform:translateY(var(--ny,0px));font-size:clamp(150px,24vw,400px);line-height:.8;font-weight:800;font-stretch:62%;letter-spacing:-.05em;color:var(--sky);white-space:nowrap;z-index:0;pointer-events:none}
@@ -315,7 +315,7 @@ html.rm .turns .stage{transform:none}
 .grown path,.write-line .grown path{stroke:var(--pen)!important}
 
 /* 4.1 · shorter scenes */
-.wall{height:330vh}.test{height:250vh}.turn{height:250vh}.six{height:430vh}.own{height:200vh}.guess.pin{height:190vh}
+.wall{--len:330vh}.test{--len:250vh}.turn{--len:250vh}.six{--len:430vh}.own{--len:200vh}.guess.pin{--len:190vh}
 
 /* 1.1 / 5.1 · the hero is the notebook's cover; it opens like the first page */
 .cover .hero.stage{position:sticky;top:0;height:100dvh;min-height:0;background-color:#F4F1EA;background-image:url("/images/paper-grain.png")}

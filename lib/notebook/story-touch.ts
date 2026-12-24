@@ -48,7 +48,8 @@ export function mountTouchStory(B: Core, S: StoryStrings): () => void {
     /* React removes the page a moment before the cleanup runs */
     if (!quiet.el.isConnected) return;
     vh = innerHeight;
-    secs.forEach((el) => setVar(el, "--stick", Math.min(0, vh - el.offsetHeight) + "px"));
+    /* touch.css rests each sheet on its last line, in svh: a toolbar that shows or hides must not move it */
+    secs.forEach((el) => setVar(el, "--sheet", el.offsetHeight + "px"));
     let y = pageTop(main);
     geo = secs.map((el) => {
       const g = { top: y, h: el.offsetHeight };
@@ -62,8 +63,10 @@ export function mountTouchStory(B: Core, S: StoryStrings): () => void {
     let page = 0;
     geo.forEach((g, i) => {
       if (g.top - y <= vh * 0.5) page = i;
-      /* a sheet that is completely covered is not worth painting */
-      const covered = i < geo.length - 1 && geo[i + 1].top - y <= -2;
+      const over = i < geo.length - 1 ? geo[i + 1].top - y : Infinity;
+      const covered = over <= -2;
+      /* a covered sheet is not worth painting, but it must be back long before a quick swipe up can show it */
+      secs[i].classList.toggle("away", over <= -vh * 1.5);
       secs[i].classList.toggle("covered", covered);
       secs[i].classList.toggle("onscreen", !covered && g.top - y < vh);
     });

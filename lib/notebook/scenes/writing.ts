@@ -131,7 +131,7 @@ export function pageHeads(c: Ctx): { build: () => PageHead[] } {
       const out: PageHead[] = [];
       (Object.entries(NOTEBOOK.heads) as [HeadId, (typeof NOTEBOOK.heads)[HeadId]][]).forEach(([id, [txt, font, jitter]], n) => {
         const sec = $("#" + id);
-        const host = sec && (id === "wall" ? $(".nb-wrap", sec) : ($(".stage", sec) ?? sec));
+        const host = sec && (id === "wall" ? $(".nb-wrap", sec) : ($(".stage, .lay", sec) ?? sec));
         if (!sec || !host) return;
         const size = c.small ? 24 : 34;
         const svg = document.createElementNS(NS, "svg");

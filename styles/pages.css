@@ -9,7 +9,7 @@
 .u-draw path{fill:none;stroke:var(--sun);stroke-width:5;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--ud,0))}
 
 /* the ruler and pencil */
-.dial{padding:clamp(72px,11vh,120px) var(--m);display:grid;gap:clamp(28px,5vw,80px);align-items:center;background:var(--mist)}
+.dial{--lay-pad:clamp(72px,11vh,120px);padding:var(--lay-pad) var(--m);display:grid;gap:clamp(28px,5vw,80px);align-items:center;background:var(--mist)}
 @media (min-width:1000px){.dial{grid-template-columns:6fr 5fr}}
 .dial-n{font-size:clamp(150px,26vw,400px);line-height:.8;letter-spacing:-.05em;font-variant-numeric:tabular-nums;font-stretch:var(--ds,62%);font-weight:var(--dw,800);transition:font-stretch .5s var(--release),font-weight .5s var(--release)}
 .dial-y{color:var(--blue);margin:4px 0 22px;transform:rotate(-2deg);width:fit-content}
@@ -95,7 +95,7 @@
 .a-cue{color:var(--blue)}
 
 /* five reasons, five different arrivals */
-.reasons{height:620vh;background:var(--mist)}
+.reasons{--len:620vh;background:var(--mist)}
 .reasons .stage{display:grid;place-items:center}
 .rs{position:absolute;inset:0;display:grid;grid-template-columns:1fr;align-content:center;gap:clamp(20px,4vh,48px);padding:96px var(--m) 60px;opacity:var(--o,0);pointer-events:none}
 @media (min-width:1000px){.rs{grid-template-columns:5fr 6fr;align-items:center}}
@@ -128,7 +128,6 @@ html.rm .reasons .stage{display:block}
    Native scroll: no page turn, nothing pinned. notebook.css loads after this file, hence the longer selectors. */
 html.touch .pin.cover:has(>:is(.c-hero,.a-hero)){height:auto}
 html.touch .cover>.stage:is(.c-hero,.a-hero){position:relative;top:auto;height:auto;min-height:0;will-change:auto;clip-path:none!important;translate:none}
-html.touch main>.under:is(.dial,.reasons){margin-top:0;translate:none!important}
 html.touch .turns.gone .stage:is(.c-hero,.a-hero){visibility:visible}
 html.touch :is(.c-hero,.a-hero)>.peel{display:none!important}
 

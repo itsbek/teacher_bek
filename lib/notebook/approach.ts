@@ -2,6 +2,7 @@
    Ported from docs/v4/proto2/js/approach.js. The markup is rendered by app/[locale]/approach/page.tsx. */
 import type { Core } from "./core";
 import { INK, type InkName } from "./ink";
+import { TURN } from "./peel";
 import { $, $$, need, clamp, seg, release, settle, pop, setVar } from "./util";
 
 export function mountApproach(B: Core): () => void {
@@ -64,7 +65,9 @@ export function mountApproach(B: Core): () => void {
       B.addHook(() => {
         const r = sec.getBoundingClientRect();
         if (r.bottom < 0 || r.top > innerHeight) return;
-        const p = clamp(-r.top / (r.height - innerHeight)) * N;
+        /* the page lies still under the turning cover first */
+        const lead = innerHeight * TURN;
+        const p = clamp((-r.top - lead) / (r.height - innerHeight - lead)) * N;
         rs.forEach((el, i) => {
           const local = p - i;
           const inK = settle(clamp((local + 0.15) / 0.3));

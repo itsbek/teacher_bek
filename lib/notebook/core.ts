@@ -156,7 +156,11 @@ export function initCore(opts: CoreOptions): Core {
     awakeUntil = 0,
     lastY = -1;
   const loop = (t: number): void => {
-    lenis?.raf(t);
+    if (lenis) {
+      /* Lenis moves by the time since its last frame. After a sleep or a dropped frame that would be one big jump */
+      if (lenis.time < t - 34) lenis.time = t - 17;
+      lenis.raf(t);
+    }
     const y = sy();
     if (y !== lastY) {
       lastY = y;
@@ -171,6 +175,16 @@ export function initCore(opts: CoreOptions): Core {
     if (!raf) raf = requestAnimationFrame(loop);
   };
   for (const type of ["scroll", "wheel", "resize"] as const) addEventListener(type, () => wake(), { passive: true, signal });
+  /* a window dragged across the line between the two editions needs the other one, unless something is being typed */
+  matchMedia(TOUCH_QUERY).addEventListener(
+    "change",
+    (e) =>
+      later(400, () => {
+        const typing = $$<HTMLInputElement | HTMLTextAreaElement>("input:not([type=range]),textarea").some((f) => f.value && f.value !== f.defaultValue);
+        if (e.matches !== TOUCH && e.matches === matchMedia(TOUCH_QUERY).matches && !typing) location.reload();
+      }),
+    { signal },
+  );
   const enters = new Set<IntersectionObserver>();
   const enter = (el: Element, fn: () => void, amount = 0.35): (() => void) => {
     const o = new IntersectionObserver(
@@ -525,7 +539,7 @@ export function initCore(opts: CoreOptions): Core {
   };
 
   /* 2 · frozen → open: every heading arrives narrow and heavy; its last phrase opens up as you read it */
-  type Head = { h: HTMLElement; o: HTMLElement };
+  type Head = { h: HTMLElement; o: HTMLElement; still?: boolean };
   let heads: Head[] = [];
   const scanHeads = (): void => {
     heads = $$(".t-l, .t-xl")
@@ -546,14 +560,34 @@ export function initCore(opts: CoreOptions): Core {
       })
       .filter((x): x is Head => x !== null);
   };
+  /** which line each word of a heading is on, e.g. "0,0,1" */
+  const lines = (h: HTMLElement): string => {
+    const at: number[] = [];
+    let row = 0,
+      last = NaN;
+    const size = parseFloat(getComputedStyle(h).fontSize) || 16;
+    const walk = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode())
+      for (const m of (n.nodeValue ?? "").matchAll(/\S+/g)) {
+        const r = document.createRange();
+        r.setStart(n, m.index);
+        r.setEnd(n, m.index + m[0].length);
+        const { bottom } = r.getBoundingClientRect();
+        if (Math.abs(bottom - last) > size * 0.5) row++;
+        last = bottom;
+        at.push(row);
+      }
+    return at.join();
+  };
   const reserve = (): void =>
-    void (TOUCH ? [] : heads).forEach(({ h }) => {
-      h.style.minHeight = "";
-      h.style.setProperty("--fo", "0");
-      const a = h.offsetHeight;
-      h.style.setProperty("--fo", "1");
-      const b = h.offsetHeight;
-      h.style.minHeight = Math.max(a, b) + "px";
+    void (TOUCH ? [] : heads).forEach((head) => {
+      const { h } = head;
+      /* words must not change line while the reader scrolls: a heading that would re-wrap stays open */
+      const shapes = [0, 0.25, 0.5, 0.75, 1].map((k) => {
+        h.style.setProperty("--fo", String(k));
+        return lines(h);
+      });
+      head.still = new Set(shapes).size > 1;
     });
   /* touch: headings keep their open shape (the CSS default). Changing width while scrolling re-wraps them */
   if (!RM && !TOUCH) {
@@ -573,7 +607,7 @@ export function initCore(opts: CoreOptions): Core {
     hooks.splice(1, 0, () => {
       const vh = innerHeight;
       /* read every heading, then write: alternating the two lays the page out once per heading */
-      const tops = heads.map(({ h }) => h.getBoundingClientRect()).map((r) => (r.bottom < -50 || r.top > vh + 50 ? null : r.top));
+      const tops = heads.map(({ h, still }) => (still ? null : h.getBoundingClientRect())).map((r) => (!r || r.bottom < -50 || r.top > vh + 50 ? null : r.top));
       tops.forEach((top, i) => top !== null && setVar(heads[i].h, "--fo", settle(clamp((vh * 0.82 - top) / (vh * 0.42))).toFixed(2)));
     });
   }

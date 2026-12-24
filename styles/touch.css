@@ -12,20 +12,14 @@ html.touch .ill,html.touch .pghead{filter:none!important;animation:none!importan
 
 /* ── sheets ── */
 html.touch:has(#hero) main{--pt:calc(var(--hdr,72px) + 60px);--shade:0 -14px 34px -12px rgb(40 30 10/.28)}
-html.touch #cover,html.touch #cover~.paper{position:sticky;top:var(--stick,0px);z-index:1;height:auto;margin:0;padding:0;pointer-events:auto}
+html.touch #cover,html.touch #cover~.paper{position:sticky;top:min(0px,calc(100svh - var(--sheet,100svh)));z-index:1;height:auto;margin:0;padding:0;pointer-events:auto}
 html.touch #cover~.paper{box-shadow:var(--shade);background-color:var(--nb-paper)!important;background-image:var(--paper-img)!important}
 html.touch #cover~#room{position:relative;top:auto}
 html.touch #cover~.door-wrap{z-index:1;background-color:var(--nb-paper);background-image:var(--paper-img)}
 html.touch #cover .stage,html.touch #cover~.pin>.stage{position:relative;height:auto;min-height:100lvh;overflow:clip;background:none;visibility:visible}
-html.touch .covered{visibility:hidden}
+html.touch .away{visibility:hidden}
 html.touch #cover~.pin>.stage{display:grid;grid-template-columns:minmax(0,1fr);align-content:center;justify-items:stretch;gap:clamp(18px,3.2svh,40px);padding:var(--pt) var(--m) 76px}
 html.touch #cover~.paper .pghead{top:calc(var(--hdr,72px) + 12px)}
-/* a new sheet lands a little crooked and settles. Runs on the compositor; browsers without it get a straight sheet */
-@supports (animation-timeline:view()){
-  html.touch:not(.rm) #cover~.pin,html.touch:not(.rm) #about{animation:lay linear both;animation-timeline:view();animation-range:entry 0% entry 70%;transform-origin:50% 0}
-  html.touch:not(.rm) #cover~.pin:nth-child(odd){--lay:-2deg}
-  @keyframes lay{from{rotate:var(--lay,2deg)}to{rotate:0deg}}
-}
 
 /* ── type ── */
 html.touch #cover~* .t-l{font-size:clamp(36px,min(9.6vw,12svh),88px);max-width:14ch}

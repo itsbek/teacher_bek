@@ -107,35 +107,37 @@ export default async function Page({ params }: Props) {
         </div>
 
         <section className="dial under paper" data-tone="light" style={{ zIndex: 5 }}>
-          <div className="dial-l">
-            <p className="t-label">{t("dial.label")}</p>
-            <p className="dial-n" id="dialN" aria-hidden="true">
-              8
-            </p>
-            <p className="t-hand dial-y" id="dialY">
-              {t("dial.years")}
-            </p>
-            <div className="ruler">
-              <div className="ruler-ill" id="ruler" />
-              <div className="ruler-nums" aria-hidden="true" />
-              <div className="pencil" id="pencil" />
-              <label className="vh" htmlFor="age2">
-                {t("dial.ageLabel")}
-              </label>
-              <input
-                className="ruler-in"
-                id="age2"
-                type="range"
-                min={5}
-                max={17}
-                defaultValue={8}
-                data-drag
-                aria-valuetext={t("dial.ageValue", { n: 8 })}
-              />
+          <div className="lay">
+            <div className="dial-l">
+              <p className="t-label">{t("dial.label")}</p>
+              <p className="dial-n" id="dialN" aria-hidden="true">
+                8
+              </p>
+              <p className="t-hand dial-y" id="dialY">
+                {t("dial.years")}
+              </p>
+              <div className="ruler">
+                <div className="ruler-ill" id="ruler" />
+                <div className="ruler-nums" aria-hidden="true" />
+                <div className="pencil" id="pencil" />
+                <label className="vh" htmlFor="age2">
+                  {t("dial.ageLabel")}
+                </label>
+                <input
+                  className="ruler-in"
+                  id="age2"
+                  type="range"
+                  min={5}
+                  max={17}
+                  defaultValue={8}
+                  data-drag
+                  aria-valuetext={t("dial.ageValue", { n: 8 })}
+                />
+              </div>
             </div>
+            <div className="prog-card" id="progCard" aria-live="polite" />
+            {pg(2)}
           </div>
-          <div className="prog-card" id="progCard" aria-live="polite" />
-          {pg(2)}
         </section>
 
         <section className="week paper" id="week" data-tone="light" style={{ zIndex: 4 }}>

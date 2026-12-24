@@ -15,8 +15,9 @@ export function silence(c: Ctx) {
   NOTEBOOK.ghosts.slice(0, small ? 10 : undefined).forEach((w) => {
     for (let tries = 0; tries < 80; tries++) {
       const x = (small ? 22 : 10) + r() * (small ? 56 : 80);
-      const y = 22 + r() * 62;
-      const middle = y > (small ? 30 : 36) && y < (small ? 70 : 66);
+      /* touch: two bands, between the question, the answer and the caption */
+      const y = c.B.TOUCH ? (r() < 0.5 ? 30 : 59) + r() * 9 : 22 + r() * 62;
+      const middle = !c.B.TOUCH && y > 36 && y < 66;
       if (middle || placed.some(([px, py]) => Math.abs(px - x) < (small ? 30 : 16) && Math.abs(py - y) < 7)) continue;
       placed.push([x, y]);
       const s = document.createElement("span");
@@ -37,6 +38,16 @@ export function silence(c: Ctx) {
   const ghost = (): void => {
     if (n < ghosts.length) ghosts[n++].classList.add("on");
   };
+  /** a half-word that would lie on something to read is left out (text wraps differently on every screen) */
+  const clearText = (): void => {
+    const text = [need(".hes-ask", hes), need(".hes-cap", hes), need(".hes-line", hes)].map((el) => el.getBoundingClientRect());
+    const box = hes.getBoundingClientRect();
+    const hit = ghosts.map((g) => {
+      const a = g.getBoundingClientRect();
+      return a.left < box.left || a.right > box.right || text.some((b) => a.left < b.right + 6 && a.right > b.left - 6 && a.top < b.bottom + 6 && a.bottom > b.top - 6);
+    });
+    ghosts.forEach((g, i) => (g.hidden = hit[i]));
+  };
   const reset = (): void => {
     if (!on) return;
     on = false;
@@ -54,6 +65,7 @@ export function silence(c: Ctx) {
     start(): void {
       if (on) return;
       on = true;
+      if (c.B.TOUCH) clearText();
       hes.classList.add("ask");
       if (c.B.RM) {
         txt.textContent = lines.slice(0, 3).join(" ");

@@ -4,7 +4,7 @@
 import type { Core } from "./core";
 import { make as write } from "./write";
 import { $, clamp, seg, setVar } from "./util";
-import { holdUnder, turnPage, unpeel } from "./peel";
+import { TURN, turnPage, unpeel } from "./peel";
 import { pageTop } from "./scenes/ctx";
 
 const NS = "http://www.w3.org/2000/svg";
@@ -43,14 +43,13 @@ export function mountPaper(B: Core): () => void {
     };
     f();
   };
-  const under = (el: HTMLElement): HTMLElement | null => el.nextElementSibling as HTMLElement | null;
 
   void B.ready.then(() => {
     if (!alive) return;
     Object.entries(HEADS).forEach(([sel, txt], i) => {
       const sec = $(sel);
       if (!sec) return;
-      const host = $(".stage", sec) ?? sec;
+      const host = $(".stage, .lay", sec) ?? sec;
       const size = mob ? 22 : 32;
       const svg = document.createElementNS(NS, "svg");
       svg.setAttribute("class", "pghead");
@@ -82,16 +81,15 @@ export function mountPaper(B: Core): () => void {
     if (RM || TOUCH) return;
     const vh = innerHeight;
     /* all reads first, then the writes */
-    const at = heads.map((h) => pageTop(h.sec) - y);
+    const at = heads.map((h) => pageTop(h.sec) + (h.sec.classList.contains("under") ? vh * TURN : 0) - y);
     const pages = turns.map((el) => {
-      const next = under(el);
       const stage = $<HTMLElement>(":scope > .stage", el) ?? el;
-      return { el, next, stage, w: stage.clientWidth, h: stage.clientHeight, left: pageTop(el) + el.offsetHeight - y - vh, top: next ? pageTop(next) - y : 0 };
+      return { el, stage, w: stage.clientWidth, h: stage.clientHeight, left: pageTop(el) + el.offsetHeight - y - vh };
     });
     heads.forEach((h, i) => {
       if (at[i] < vh && at[i] > -vh * 8) h.seek(clamp((vh * 0.9 - at[i]) / (vh * 0.7)));
     });
-    for (const p of pages) turnPage(p.el, p.stage, p.next, p.left, p.top, p.w, p.h, vh);
+    for (const p of pages) turnPage(p.el, p.stage, p.left, p.w, p.h, vh);
   });
 
   return () => {
@@ -101,7 +99,6 @@ export function mountPaper(B: Core): () => void {
     created.forEach((el) => el.parentNode?.removeChild(el));
     for (const el of turns) {
       unpeel(el.querySelector<HTMLElement>(":scope > .stage") ?? el);
-      holdUnder(under(el), 0);
       el.classList.remove("gone");
     }
   };

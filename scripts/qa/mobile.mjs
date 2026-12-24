@@ -1,7 +1,7 @@
 /* Mobile / tablet QA against a running server:  npm run qa:mobile
    BASE_URL   server to test (default http://localhost:3000)
    --viewports=390x844,1440x900   --pages=home,classes,approach,students   --locales=en,vi
-   --checks=overflow,clip,text,tap,swipe,menu,chat,bar,turn,idle,cls,resize
+   --checks=overflow,clip,text,tap,swipe,menu,chat,bar,turn,steady,idle,cls,resize
    --cpu=4 (throttle for idle)    --jobs=12   --out=qa-screenshots    --no-shots    --strict (skipped also fails)
    Nothing leaves the machine: other origins are blocked and /api/** is mocked. Exit code 1 on any failure. */
 import { chromium } from "playwright";
@@ -34,7 +34,7 @@ const PATHS = { home: "", classes: "/classes", approach: "/approach", students: 
 const VIEWPORTS = list("viewports", ALL_VIEWPORTS);
 const PAGES = list("pages", Object.keys(PATHS));
 const LOCALES = list("locales", ["en", "vi"]);
-const CHECKS = list("checks", ["overflow", "clip", "text", "tap", "swipe", "menu", "chat", "bar", "turn", "idle", "cls", "resize"]);
+const CHECKS = list("checks", ["overflow", "clip", "text", "tap", "swipe", "menu", "chat", "bar", "turn", "steady", "idle", "cls", "resize"]);
 const CPU = Number(args.cpu || 4);
 const JOBS = Number(args.jobs || Math.min(12, availableParallelism()));
 const OUT = path.resolve(String(args.out || "qa-screenshots"));
@@ -527,6 +527,94 @@ async function turnJob(vp, pageName) {
   await context.close();
 }
 
+/* steady scrolling, with real wheel input: a pinned page never trembles, a scroll after a pause glides instead of jumping,
+   no word changes line on the way, and no page on screen is hidden */
+async function steadyJob(vp, pageName) {
+  const { page, context, touch } = await open(vp, `/${LOCALES[0]}${PATHS[pageName]}`);
+  const [w, h] = vp.split("x").map(Number);
+  await page.waitForTimeout(1500);
+  await page.mouse.move(w / 2, h / 2);
+  await page.evaluate(() => {
+    const pages = [...document.querySelectorAll("main > *")].map((e) => [e, e.querySelector(":scope > .stage, :scope > .lay") ?? e]);
+    const words = (el) => {
+      const out = [];
+      const size = parseFloat(getComputedStyle(el).fontSize);
+      let row = 0,
+        prev = NaN;
+      const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      for (let n = walk.nextNode(); n; n = walk.nextNode())
+        for (const m of n.data.matchAll(/\S+/g)) {
+          const r = document.createRange();
+          r.setStart(n, m.index);
+          r.setEnd(n, m.index + m[0].length);
+          const { bottom } = r.getBoundingClientRect();
+          if (Math.abs(bottom - prev) > size * 0.5) row++;
+          prev = bottom;
+          out.push(row);
+        }
+      return out.join();
+    };
+    const heads = [...document.querySelectorAll("main :is(.t-l,.t-xl)")];
+    const S = (window.__steady = { shake: 0, by: 0, step: 0, wrap: new Set(), hidden: new Set(), frames: 0 });
+    const move = pages.map(() => ({ d: 0, at: -99 }));
+    let last = pages.map(() => NaN),
+      y = scrollY,
+      was = heads.map(words);
+    const f = () => {
+      S.frames++;
+      const tops = pages.map(([, p]) => p.getBoundingClientRect());
+      tops.forEach((r, i) => {
+        /* a tremble goes one way and back within a few frames; a page that arrives and stops only goes one way */
+        const d = r.top - last[i];
+        if (!(Math.abs(d) > 0.05) || Math.abs(d) > 4) return;
+        if (move[i].d * d < 0 && S.frames - move[i].at < 8) {
+          S.shake++;
+          S.by = Math.max(S.by, Math.abs(d));
+        }
+        move[i] = { d, at: S.frames };
+      });
+      const mid = document.elementsFromPoint(innerWidth / 2, innerHeight / 2);
+      if (!mid.some((e) => e.closest("main > *, footer, .foot, #talk"))) S.hidden.add(Math.round(scrollY));
+      last = tops.map((r) => r.top);
+      S.step = Math.max(S.step, Math.abs(scrollY - y));
+      y = scrollY;
+      if (S.frames % 6 === 0) {
+        const now = heads.map(words);
+        now.forEach((s, i) => s !== was[i] && S.wrap.add(heads[i].textContent.trim().slice(0, 40)));
+        was = now;
+      }
+      requestAnimationFrame(f);
+    };
+    requestAnimationFrame(f);
+  });
+  const read = () => page.evaluate(() => ({ ...__steady, wrap: [...__steady.wrap], hidden: [...__steady.hidden] }));
+  if (!touch) {
+    /* one notch after a pause */
+    await page.waitForTimeout(1500);
+    await page.evaluate(() => (__steady.step = 0));
+    await page.mouse.wheel(0, 100);
+    await page.waitForTimeout(700);
+    const { step } = await read();
+    if (step > 30) fail("steady", vp, `${pageName}: the first notch after a pause jumps ${Math.round(step)}px in one frame`);
+    else pass("steady", vp, `${pageName} step ${step.toFixed(0)}px`);
+  }
+  for (let i = 0; i < 70; i++) {
+    await page.mouse.wheel(0, h * 0.18);
+    await page.waitForTimeout(60);
+  }
+  for (let i = 0; i < 12; i++) {
+    await page.mouse.wheel(0, -h * 0.9);
+    await page.waitForTimeout(50);
+  }
+  await page.waitForTimeout(600);
+  const r = await read();
+  if (r.shake) fail("steady", vp, `${pageName}: a page trembles in ${r.shake} frames, by up to ${r.by.toFixed(1)}px`);
+  if (r.wrap.length) fail("steady", vp, `${pageName}: words change line while scrolling: ${r.wrap.join(" / ")}`);
+  if (r.hidden.length) fail("steady", vp, `${pageName}: blank screen at ${r.hidden.slice(0, 4).join(", ")}px`);
+  if (!r.shake && !r.wrap.length && !r.hidden.length) pass("steady", vp);
+  await context.close();
+}
+
 /* summed layout shift over a full scroll */
 async function clsJob(vp, pageName) {
   const init = () => {
@@ -715,6 +803,7 @@ for (const vp of VIEWPORTS) {
   if (has("menu")) for (const l of LOCALES) parallel.push(["menu", vp, () => menuJob(vp, l)]);
   if (has("bar")) for (const p of ["home", "classes"].filter((p) => PAGES.includes(p))) parallel.push(["bar", vp, () => barJob(vp, p)]);
   if (has("turn")) for (const p of ["home", "classes", "approach"].filter((p) => PAGES.includes(p))) parallel.push(["turn", vp, () => turnJob(vp, p)]);
+  if (has("steady")) for (const p of ["home", "classes", "approach"].filter((p) => PAGES.includes(p))) parallel.push(["steady", vp, () => steadyJob(vp, p)]);
   if (has("chat")) parallel.push(["chat", vp, () => chatJob(vp)]);
   if (has("cls")) for (const p of PAGES) parallel.push(["cls", vp, () => clsJob(vp, p)]);
   if (has("resize") && PAGES.includes("home")) parallel.push(["resize", vp, () => resizeJob(vp)]);
