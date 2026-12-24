@@ -84,7 +84,8 @@ export function ownWords(c: Ctx) {
     build(): void {
       const w = box.clientWidth;
       line.innerHTML = "";
-      const size = c.small ? 40 : Math.min(92, w / 11);
+      /* desktop: the page is one window high, so the writing follows its height too */
+      const size = c.small ? 40 : Math.min(92, w / 11, c.B.TOUCH ? 92 : innerHeight * 0.1);
       W = write(line, (say.textContent ?? "").replace(/\s+/g, " ").trim(), {
         font: "cursive", size, x: 4, y: size * 0.95, maxW: w - 12, lh: 1.25, jitter: 0.15, seed: 3, cls: "grown", press: 1,
       });

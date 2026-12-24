@@ -1,7 +1,7 @@
 /* Mobile / tablet QA against a running server:  npm run qa:mobile
    BASE_URL   server to test (default http://localhost:3000)
    --viewports=390x844,1440x900   --pages=home,classes,approach,students   --locales=en,vi
-   --checks=overflow,clip,text,tap,swipe,menu,chat,bar,turn,steady,load,idle,cls,resize
+   --checks=overflow,clip,text,tap,swipe,menu,chat,bar,turn,steady,load,fit,idle,cls,resize
    --cpu=4 (throttle for idle)    --jobs=12   --out=qa-screenshots    --no-shots    --strict (skipped also fails)
    Nothing leaves the machine: other origins are blocked and /api/** is mocked. Exit code 1 on any failure. */
 import { chromium } from "playwright";
@@ -34,11 +34,13 @@ const PATHS = { home: "", classes: "/classes", approach: "/approach", students: 
 const VIEWPORTS = list("viewports", ALL_VIEWPORTS);
 const PAGES = list("pages", Object.keys(PATHS));
 const LOCALES = list("locales", ["en", "vi"]);
-const CHECKS = list("checks", ["overflow", "clip", "text", "tap", "swipe", "menu", "chat", "bar", "turn", "steady", "load", "idle", "cls", "resize"]);
+const CHECKS = list("checks", ["overflow", "clip", "text", "tap", "swipe", "menu", "chat", "bar", "turn", "steady", "load", "fit", "idle", "cls", "resize"]);
 const CPU = Number(args.cpu || 4);
 const JOBS = Number(args.jobs || Math.min(12, availableParallelism()));
 const OUT = path.resolve(String(args.out || "qa-screenshots"));
 const SHOTS = !args["no-shots"];
+/* real laptop windows: the screen minus the browser's own bars */
+const LAPTOPS = ["1024x640", "1280x585", "1280x665", "1366x650", "1440x700", "1440x754", "1512x830", "1440x900", "1728x960", "1920x950"];
 const LIMITS = { text: 13, tap: 44, swipe: 100, idle: 5, cls: 0.05, clsMouse: 0.5 };
 /* clsMouse: the desktop edition turns pages, which the browser counts as shift. The limit only catches regressions */
 /* [control, the surface the finger lands on]. The touch edition drags the ruler, not the hidden range input */
@@ -658,6 +660,37 @@ async function loadJob(vp, locale, pageName) {
   await context.close();
 }
 
+/* a pinned laptop page is one window high: nothing to read may fall below it or slide under the header */
+async function fitJob(vp, locale, pageName) {
+  const { page, context } = await open(vp, `/${locale}${PATHS[pageName]}?noload`);
+  for (const size of LAPTOPS) {
+    const [width, height] = size.split("x").map(Number);
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(500);
+    const bad = await page.evaluate(() => {
+      const out = [];
+      const header = document.querySelector(".hdr").offsetHeight;
+      for (const st of document.querySelectorAll("main > * > .stage")) {
+        if (getComputedStyle(st).position !== "sticky") continue;
+        const box = st.getBoundingClientRect();
+        const name = st.parentElement.id || st.className.split(" ")[0];
+        for (const e of st.querySelectorAll("p,h1,h2,h3,li,button,a,svg:not(.pghead)")) {
+          if (e.closest(".pgno,.peel,.vh,.say,.ghosts,.pghead,.a-mark,[hidden],.tag,.nb-pen,.hes,.r-dots")) continue;
+          const r = e.getBoundingClientRect();
+          if (!r.height) continue;
+          const what = (e.textContent || "a drawing").trim().slice(0, 28);
+          if (r.bottom - box.top > innerHeight - 8) out.push(`${name}: "${what}" is cut by ${Math.round(r.bottom - box.top - innerHeight + 8)}px`);
+          else if (r.top - box.top < header - 2) out.push(`${name}: "${what}" is under the header`);
+        }
+      }
+      return out;
+    });
+    if (bad.length) fail("fit", vp, `${locale} ${pageName} at ${size}: ${bad[0]}${bad.length > 1 ? ` (and ${bad.length - 1} more)` : ""}`);
+    else pass("fit", vp);
+  }
+  await context.close();
+}
+
 /* summed layout shift over a full scroll */
 async function clsJob(vp, pageName) {
   const init = () => {
@@ -848,6 +881,7 @@ for (const vp of VIEWPORTS) {
   if (has("turn")) for (const p of ["home", "classes", "approach"].filter((p) => PAGES.includes(p))) parallel.push(["turn", vp, () => turnJob(vp, p)]);
   if (has("steady")) for (const p of ["home", "classes", "approach"].filter((p) => PAGES.includes(p))) parallel.push(["steady", vp, () => steadyJob(vp, p)]);
   if (has("load")) for (const l of LOCALES) for (const p of PAGES) parallel.push(["load", vp, () => loadJob(vp, l, p)]);
+  if (has("fit") && MOUSE.has(vp)) for (const l of LOCALES) for (const p of ["home", "classes", "approach"].filter((p) => PAGES.includes(p))) parallel.push(["fit", vp, () => fitJob(vp, l, p)]);
   if (has("chat")) parallel.push(["chat", vp, () => chatJob(vp)]);
   if (has("cls")) for (const p of PAGES) parallel.push(["cls", vp, () => clsJob(vp, p)]);
   if (has("resize") && PAGES.includes("home")) parallel.push(["resize", vp, () => resizeJob(vp)]);

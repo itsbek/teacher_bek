@@ -74,3 +74,41 @@ html.rm .peel{display:none!important}
   box-shadow:inset 0 -2px 0 var(--tape-edge),inset 0 1px 0 rgb(255 255 255/.35)!important;
   clip-path:polygon(0 4%,4% 0,9% 6%,14% 1%,86% 1%,91% 7%,96% 0,100% 5%,98% 22%,100% 40%,97% 60%,100% 78%,98% 100%,92% 95%,86% 100%,14% 99%,8% 94%,3% 100%,0 96%,2% 76%,0 55%,3% 34%)!important;
 }
+
+/* ═══ laptop fit: a pinned page is exactly one window, so everything on it is sized by the window's height as well as its
+   width. A laptop window is often only 600 to 750px high. Checked by qa:mobile --checks=fit ═══ */
+html:not(.touch){--top:84px;--foot:46px}
+html:not(.touch) .cover .hero.stage{padding:var(--top) var(--m) clamp(24px,5vh,72px)}
+html:not(.touch) .cover .hero-h{font-size:clamp(48px,min(9.6vw,14.2vh),184px)}
+html:not(.touch) .hero-eyebrow{margin-bottom:clamp(12px,3vh,40px)}
+html:not(.touch) .hero-foot{margin-top:clamp(20px,5vh,64px)}
+html:not(.touch) .cover>:is(.c-hero,.a-hero){padding-top:var(--top);padding-bottom:clamp(36px,7vh,90px);gap:clamp(12px,2.4vh,22px)}
+html:not(.touch):lang(en) .cover>:is(.c-hero,.a-hero) .t-xl{font-size:clamp(54px,min(10.8vw,17vh),200px)}
+html:not(.touch) .wall .stage{padding-top:var(--top)}
+html:not(.touch) .wall .t-l{font-size:clamp(36px,min(6.4vw,11vh),112px)}
+/* the counter stays clear of the page number */
+html:not(.touch) .wall .nb-wrap{bottom:56px}
+html:not(.touch) .wall-copy{gap:clamp(10px,2vh,18px)}
+html:not(.touch) .wall-lines{font-size:clamp(19px,min(2.4vw,3.8vh),36px)}
+html:not(.touch) .test .stage{padding:var(--top) var(--m) var(--foot);gap:clamp(6px,1.4vh,12px)}
+html:not(.touch) .test-head{display:grid;gap:clamp(6px,1.4vh,14px)}
+html:not(.touch) .test-q{font-size:clamp(36px,min(6vw,10vh),104px)}
+html:not(.touch) .test .bag.desk{width:clamp(170px,calc((100vh - 420px) * 1.1),600px)}
+html:not(.touch) .test-foot{grid-template-columns:1fr 1fr;column-gap:clamp(32px,5vw,80px);align-items:end}
+html:not(.touch) .test-foot .taken{grid-column:1/-1}
+html:not(.touch) .test-foot .rel{font-size:clamp(22px,min(2.2vw,3.6vh),34px);padding-bottom:10px}
+html:not(.touch) .turn .explain{padding:var(--top) var(--m) var(--foot);gap:clamp(8px,2vh,26px)}
+html:not(.touch) .turn .explain .big{font-size:clamp(30px,min(5.4vw,calc(11.6vh - 29px)),92px)}
+html:not(.touch) .dogs{--dog:clamp(84px,min(13vw,19vh),200px);--dog-s:clamp(68px,min(10vw,14.5vh),150px)}
+html:not(.touch) .guess.pin .stage{padding:var(--top) var(--m) var(--foot);gap:clamp(8px,2.2vh,28px)}
+html:not(.touch) .guess .t-l{font-size:clamp(36px,min(6.4vw,calc(13vh - 28px)),112px)}
+html:not(.touch) .guess .sent{font-size:clamp(40px,min(7.4vw,calc(14.5vh - 30px)),130px)}
+html:not(.touch) .panel{padding-top:var(--top);padding-bottom:var(--foot)}
+html:not(.touch) .panel.p4{gap:clamp(10px,2.4vh,34px)}
+html:not(.touch) .p4 .pv{font-size:clamp(28px,min(3.6vw,6vh),60px)}
+html:not(.touch) .p4 .t-voice{font-size:clamp(18px,min(2.5vw,3.5vh),40px)}
+html:not(.touch) .k-pair{max-width:116vh}
+html:not(.touch) .k-s{padding:clamp(14px,min(2.4vw,2.8vh),34px);gap:clamp(4px,1.2vh,12px)}
+html:not(.touch) .k-ill{width:clamp(64px,13vh,120px)}
+html:not(.touch) .k-en{font-size:clamp(26px,min(3.6vw,5.4vh),60px)}
+html:not(.touch) .own .stage{padding:var(--top) var(--m) var(--foot);gap:clamp(8px,2vh,26px)}

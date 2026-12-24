@@ -276,8 +276,8 @@ html.rm .k-s,html.rm .k-mean,html.rm .k-why{--a:1;--m:1;--w:1;--arc:1}
 /* things lean toward the pointer */
 .tilt{transform-style:preserve-3d;transition:transform .6s var(--release)}
 
-.dog svg{width:clamp(120px,13vw,200px)!important}
-.dog:nth-child(3) svg{width:clamp(96px,10vw,150px)!important}
+.dog svg{width:var(--dog,clamp(120px,13vw,200px))!important}
+.dog:nth-child(3) svg{width:var(--dog-s,clamp(96px,10vw,150px))!important}
 
 /* ═══ PLAN 1 · one notebook ═══ */
 /* paper: warm sheet, faint blue ruling, red margin, fibre grain generated as SVG noise */

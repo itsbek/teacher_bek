@@ -303,7 +303,7 @@ html:lang(vi) :is(.t-xl,.t-l,.hero-h,.cover .hero-h,.talk h2,.rs h2,.prog-card h
 html:lang(vi) .talk h2{margin-top:.16em}
 /* the cover is one pinned screen on desktop: the taller Vietnamese leading is paid for with a slightly smaller size */
 html:lang(vi) .cover .hero-h.hero-h{line-height:1.04}
-html:lang(vi):not(.touch) .cover .hero-h.hero-h{font-size:clamp(52px,min(9.6vw,13.4vh),184px)}
+html:lang(vi):not(.touch) .cover .hero-h.hero-h{font-size:clamp(52px,min(9.6vw,12.6vh),184px)}
 @media (max-width:599px){.talk h2{font-size:clamp(52px,15.5vw,80px)}}
 
 /* hover only where there is a pointer that can hover, so nothing sticks after a tap */
