@@ -11,8 +11,6 @@ export function cover(c: Ctx) {
   let pull = 0,
     vel = 0,
     pulling = false,
-    touched = false,
-    hov = 0,
     px0 = 0;
   $$(".hx", hero).forEach((h) => setVar(h, "--d", h.dataset.dir ?? "0"));
   const open = (): void => {
@@ -21,7 +19,7 @@ export function cover(c: Ctx) {
   };
   const paint = (): void => {
     setVar(why, "--pull", pull.toFixed(3));
-    setVar(why, "--o", Math.max(hov, Math.abs(pull) * 1.3, 0.15).toFixed(3));
+    setVar(why, "--o", Math.max(Math.abs(pull) * 1.3, 0.15).toFixed(3));
     setVar(curve, "--pull", pull.toFixed(3));
   };
   /** one step of the spring; true while it still moves */
@@ -54,7 +52,7 @@ export function cover(c: Ctx) {
   };
   if (!B.RM) {
     c.on(why, "pointerdown", (e) => {
-      pulling = touched = true;
+      pulling = true;
       px0 = e.clientX;
       why.setPointerCapture(e.pointerId);
       spring();
@@ -80,24 +78,15 @@ export function cover(c: Ctx) {
   c.on(why, "keydown", (e) => {
     if (e.key !== "Enter" && e.key !== " ") return;
     e.preventDefault();
-    touched = true;
     if (B.RM) open();
     else demo(open);
   });
   paint();
   return {
     hero,
-    /** the pen line under "why" draws itself, then the word is pulled once to show that it can be */
+    /** the pen line under "why" draws itself. The word only moves when somebody pulls it */
     intro(): void {
       c.play(1100, (k) => setVar(curve, "--wc", release(k).toFixed(3)));
-      if (!B.RM) c.later(2200, () => !touched && B.sy() < 40 && demo());
-    },
-    /** desktop: the word opens as the pointer comes near */
-    hover(d: number): void {
-      const to = d < 220 ? 1 - d / 220 : 0;
-      if (Math.abs(to - hov) < 0.004) return;
-      hov += (to - hov) * 0.12;
-      if (!springing) paint();
     },
   };
 }

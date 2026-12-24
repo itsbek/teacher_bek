@@ -12,7 +12,6 @@ import { desk } from "./scenes/desk";
 import { door } from "./scenes/door";
 import { guess } from "./scenes/guess";
 import { threeWays, twoSentences } from "./scenes/students";
-import { room } from "./scenes/room";
 import { pageCount, PAGES } from "./scenes/pages";
 
 const ORDER = ["cover", ...PAGES];
@@ -33,17 +32,12 @@ export function mountStory(B: Core, S: StoryStrings): () => void {
   const own = ownWords(c);
   const heads = pageHeads(c);
   const showPage = pageCount(c);
-  room(c);
 
   const secs = ORDER.map((id) => need("#" + id));
   [...need("main").children].forEach((el, i, all) => ((el as HTMLElement).style.zIndex = String(all.length - i)));
   const stages = secs.map((el) => $(":scope > .stage", el) ?? el);
   const wallLines = $$(".wall-lines li");
   const blot = need("#blot");
-  const abPhoto = need(".ab-photo");
-  const abImg = need(".ab-photo i");
-  const abName = need(".ab-name");
-  const why = need("#why");
 
   /* everything the frame needs to know about the layout, read once */
   let vw = innerWidth,
@@ -51,7 +45,6 @@ export function mountStory(B: Core, S: StoryStrings): () => void {
   let geo: { top: number; h: number; pw: number; ph: number }[] = [];
   let written: PageHead[] = [];
   let nbAt: [number, number] = [0, 0];
-  let whyAt: [number, number] = [0, 0];
   const layout = (): void => {
     vw = document.documentElement.clientWidth;
     vh = innerHeight;
@@ -65,10 +58,8 @@ export function mountStory(B: Core, S: StoryStrings): () => void {
       return { top: pageTop(el) + lead, h: el.offsetHeight - lead, pw: stages[i].clientWidth, ph: stages[i].clientHeight };
     });
     const a = book.el.getBoundingClientRect(),
-      b = stages[1].getBoundingClientRect(),
-      w = why.getBoundingClientRect();
+      b = stages[1].getBoundingClientRect();
     nbAt = [a.left - b.left, a.top - b.top];
-    whyAt = [w.left + w.width / 2, w.top + scrollY + w.height / 2];
     if (RM) finish();
     B.wake();
   };
@@ -127,10 +118,6 @@ export function mountStory(B: Core, S: StoryStrings): () => void {
     about(_p, el) {
       const g = geo[ORDER.indexOf("about")];
       const k = clamp((vh - (g.top - B.sy())) / (vh + g.h));
-      setVar(abPhoto, "--cv", settle(seg(k, 0.05, 0.38)).toFixed(3));
-      setVar(abPhoto, "--py", ((k - 0.5) * -60).toFixed(1) + "px");
-      setVar(abImg, "--pi", ((k - 0.5) * 40).toFixed(1) + "px");
-      setVar(abName, "--ny", ((k - 0.5) * 140).toFixed(1) + "px");
       setVar(el, "--am", release(seg(k, 0.12, 0.55)).toFixed(3));
       setVar(el, "--ad", pop(seg(k, 0.5, 0.62)).toFixed(3));
     },
@@ -141,8 +128,6 @@ export function mountStory(B: Core, S: StoryStrings): () => void {
       if (!geo.length) return;
       if (y < vh * 1.2) {
         setVar(front.hero, "--split", settle(clamp(y / (vh * 0.55))).toFixed(4));
-        const [mx, my, seen] = B.mouse();
-        if (seen && FINE) front.hover(Math.hypot(mx - whyAt[0], my - (whyAt[1] - y)));
       }
       let page = 0;
       ORDER.forEach((id, i) => {

@@ -1,3 +1,4 @@
+import { OpenEnd } from "@/components/site/OpenEnd";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -44,7 +45,7 @@ export default async function Page({ params }: Props) {
       <main id="main" className="students">
         <section className="s-hero paper" data-tone="light">
           <p className="t-label">{t("label")}</p>
-          <h1 className="t-xl">{t.rich("h1", { em: (c: ReactNode) => <em className="fo">{c}</em> })}</h1>
+          <h1 className="t-xl">{t.rich("h1", { em: (c: ReactNode) => <em className="t-open">{c}</em> })}</h1>
           <p className="t-voice lede">{t("lede")}</p>
           <p className="t-hand s-cue" aria-hidden="true">
             {t("cue")}
@@ -78,7 +79,7 @@ export default async function Page({ params }: Props) {
 
         <section className="s-wall paper" data-tone="light" aria-labelledby="s-wall-h">
           <h2 className="t-l" id="s-wall-h">
-            {t("wallTitle")}
+            <OpenEnd text={t("wallTitle")} />
           </h2>
           <p className="t-voice">{t("wallSub")}</p>
           {notes.length ? (

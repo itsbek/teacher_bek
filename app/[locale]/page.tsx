@@ -1,3 +1,4 @@
+import { OpenEnd } from "@/components/site/OpenEnd";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Image from "next/image";
@@ -129,7 +130,7 @@ export default async function Page({ params }: Props) {
           <div className="stage">
             <div className="wall-copy">
               <p className="t-label">{t("wall.label")}</p>
-              <h2 className="t-l">{t("wall.heading")}</h2>
+              <h2 className="t-l"><OpenEnd text={t("wall.heading")} /></h2>
               <ol className="wall-lines t-voice">
                 <li>{t("wall.line1")}</li>
                 <li>{t("wall.line2")}</li>
@@ -381,13 +382,13 @@ export default async function Page({ params }: Props) {
               </div>
               <div className="ab-photo protect" role="img" aria-label={t("about.photoAria")} data-look="">
                 <i>
-                  <Image src="/og-image.jpg" alt="" fill sizes="(min-width: 1000px) 40vw, 90vw" style={{ objectFit: "cover", objectPosition: "50% 30%" }} draggable={false} />
+                  <Image src="/og-image.jpg" alt="" fill loading="eager" sizes="(min-width: 1000px) 40vw, 90vw" style={{ objectFit: "cover", objectPosition: "50% 30%" }} draggable={false} />
                 </i>
               </div>
             </div>
             <div className="ab-text">
               <p className="t-label">{t("about.label")}</p>
-              <h2 className="t-l">{t("about.heading")}</h2>
+              <h2 className="t-l"><OpenEnd text={t("about.heading")} /></h2>
               <p className="t-voice">{t("about.voice")}</p>
               <ol className="beliefs">
                 {([1, 2, 3] as const).map((i) => (
@@ -401,7 +402,7 @@ export default async function Page({ params }: Props) {
           </div>
         </section>
 
-        {/* 10 · THE ROOM — a drawing of the room turns into the photograph */}
+        {/* 10 · THE ROOM — the photograph, always visible */}
         <section className="room paper" id="room" data-tone="light" data-age="17">
           <h2 className="t-l">{t.rich("room.heading", rich)}</h2>
           <div className="room-photo" data-look="">
@@ -412,8 +413,8 @@ export default async function Page({ params }: Props) {
               height={1024}
               sizes="(min-width: 1000px) 70vw, 100vw"
               id="roomImg"
+              loading="eager"
             />
-            <svg className="room-trace" id="trace" viewBox="0 0 1536 1024" preserveAspectRatio="none" aria-hidden="true" />
           </div>
           <div className="room-text">
             <p className="t-voice">{t("room.voice")}</p>

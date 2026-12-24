@@ -39,8 +39,6 @@ html.rm .ill.live,html.lite .ill.live{animation:none}
 /* progress */
 .prog{position:fixed;right:0;top:0;bottom:0;width:3px;z-index:60;pointer-events:none;background:var(--blue);transform-origin:50% 0;transform:scaleY(var(--p,0))}
 html.rm .prog{display:none}
-/* frozen → open */
-.t-l .fo,.t-xl .fo{font-weight:calc(800 - 500 * var(--fo,1));font-stretch:calc(62% + 63% * var(--fo,1));letter-spacing:calc(-.03em + .015em * var(--fo,1))}
 /* field notes */
 
 /* Classes + Approach on paper */

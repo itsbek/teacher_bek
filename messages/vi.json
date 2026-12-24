@@ -339,7 +339,7 @@
   },
   "approach": {
     "label": "Phương pháp",
-    "h1": "Dạy theo cách <why>Why</why>-first",
+    "h1": "Dạy theo cách <why>Why</why><open>-first</open>",
     "lede": "Mình giải thích một mẩu ngôn ngữ dùng để làm gì trước khi bảo ai nhớ nó. Đây là năm lý do, mỗi lý do đều có nghiên cứu phía sau.",
     "cue": "cuộn qua năm lý do →",
     "r1": {

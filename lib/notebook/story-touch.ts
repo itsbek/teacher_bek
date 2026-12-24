@@ -3,7 +3,7 @@
    reader's hands do the rest: open the door, clear the desk, answer, pick a dog, swipe through the students' cards.
    Same scenes as the desktop edition (./scenes); layout in styles/touch.css. */
 import type { Core } from "./core";
-import { $, $$, need, pop, release, seg, setVar, settle } from "./util";
+import { $, $$, need, pop, release, seg, setVar } from "./util";
 import { makeCtx, pageTop, type StoryStrings } from "./scenes/ctx";
 import { cover } from "./scenes/cover";
 import { notebook, ownWords, pageHeads } from "./scenes/writing";
@@ -12,7 +12,6 @@ import { desk } from "./scenes/desk";
 import { door } from "./scenes/door";
 import { guess } from "./scenes/guess";
 import { threeWays, twoSentences } from "./scenes/students";
-import { room } from "./scenes/room";
 import { pageCount, PAGES } from "./scenes/pages";
 
 const ORDER = ["cover", ...PAGES];
@@ -30,7 +29,6 @@ export function mountTouchStory(B: Core, S: StoryStrings): () => void {
   const own = ownWords(c);
   const heads = pageHeads(c);
   const showPage = pageCount(c);
-  room(c);
   const secs = ORDER.map((id) => need("#" + id));
 
   /* the introduction to the three students stands above their cards instead of being the first one */
@@ -142,10 +140,8 @@ export function mountTouchStory(B: Core, S: StoryStrings): () => void {
       c.play(1200, (k) => {
         setVar(ab, "--am", release(seg(k, 0.1, 0.85)).toFixed(3));
         setVar(ab, "--ad", pop(seg(k, 0.8, 1)).toFixed(3));
-        setVar(need(".ab-photo"), "--cv", settle(seg(k, 0, 0.5)).toFixed(3));
       }),
     );
-    if (!B.RM) setVar(need(".ab-photo"), "--cv", 0);
   };
 
   /* the cards: dots that follow the thumb */

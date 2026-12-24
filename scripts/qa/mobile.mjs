@@ -1,7 +1,7 @@
 /* Mobile / tablet QA against a running server:  npm run qa:mobile
    BASE_URL   server to test (default http://localhost:3000)
    --viewports=390x844,1440x900   --pages=home,classes,approach,students   --locales=en,vi
-   --checks=overflow,clip,text,tap,swipe,menu,chat,bar,turn,steady,idle,cls,resize
+   --checks=overflow,clip,text,tap,swipe,menu,chat,bar,turn,steady,load,idle,cls,resize
    --cpu=4 (throttle for idle)    --jobs=12   --out=qa-screenshots    --no-shots    --strict (skipped also fails)
    Nothing leaves the machine: other origins are blocked and /api/** is mocked. Exit code 1 on any failure. */
 import { chromium } from "playwright";
@@ -34,7 +34,7 @@ const PATHS = { home: "", classes: "/classes", approach: "/approach", students: 
 const VIEWPORTS = list("viewports", ALL_VIEWPORTS);
 const PAGES = list("pages", Object.keys(PATHS));
 const LOCALES = list("locales", ["en", "vi"]);
-const CHECKS = list("checks", ["overflow", "clip", "text", "tap", "swipe", "menu", "chat", "bar", "turn", "steady", "idle", "cls", "resize"]);
+const CHECKS = list("checks", ["overflow", "clip", "text", "tap", "swipe", "menu", "chat", "bar", "turn", "steady", "load", "idle", "cls", "resize"]);
 const CPU = Number(args.cpu || 4);
 const JOBS = Number(args.jobs || Math.min(12, availableParallelism()));
 const OUT = path.resolve(String(args.out || "qa-screenshots"));
@@ -615,6 +615,49 @@ async function steadyJob(vp, pageName) {
   await context.close();
 }
 
+/* nothing moves by itself: headings keep one shape while a page loads and after, and both photos are simply there */
+async function loadJob(vp, locale, pageName) {
+  const init = () => {
+    const seen = (window.__shapes = new Map());
+    const f = () => {
+      /* before the fonts arrive the text is invisible (display: block) */
+      if (document.readyState !== "loading" && document.fonts.status === "loaded")
+        document.querySelectorAll("main :is(h1, h1 span, h1 em, h2, h2 span)").forEach((e) => {
+          const r = e.getBoundingClientRect();
+          if (r.bottom < 0 || r.top > innerHeight) return;
+          const s = `${e.offsetWidth}x${e.offsetHeight}`;
+          if (!seen.has(e)) seen.set(e, new Set());
+          seen.get(e).add(s);
+        });
+      requestAnimationFrame(f);
+    };
+    requestAnimationFrame(f);
+  };
+  const { page, context } = await open(vp, `/${locale}${PATHS[pageName]}`, { init });
+  await page.waitForTimeout(3000);
+  const r = await page.evaluate(() => ({
+    moved: [...window.__shapes].filter(([, s]) => s.size > 1).map(([e, s]) => `"${e.textContent.trim().slice(0, 24)}" ${[...s].join(" > ")}`),
+    swap: [...document.fonts].filter((f) => !/fallback/i.test(f.family) && f.display !== "block").map((f) => f.family),
+    photos: ["og-image", "class.jpg"].map((n) => {
+      const i = [...document.images].find((x) => x.src.includes(n));
+      if (!i) return `${n} is not on the page`;
+      if (!i.naturalWidth) return `${n} has not loaded`;
+      for (let e = i; e && e.tagName !== "SECTION"; e = e.parentElement) {
+        const c = getComputedStyle(e);
+        if (+c.opacity < 1 || c.visibility === "hidden" || c.display === "none" || c.clipPath !== "none") return `${n} is covered`;
+      }
+      return null;
+    }),
+  }));
+  const where = `${locale} ${pageName}`;
+  if (r.moved.length) fail("load", vp, `${where}: heading changes shape by itself: ${r.moved.slice(0, 2).join("; ")}`);
+  if (r.swap.length) fail("load", vp, `${where}: font swaps after the first paint: ${[...new Set(r.swap)].join(", ")}`);
+  const lost = pageName === "home" ? r.photos.filter(Boolean) : [];
+  if (lost.length) fail("load", vp, `${where}: photo ${lost.join("; ")}`);
+  if (!r.moved.length && !r.swap.length && !lost.length) pass("load", vp);
+  await context.close();
+}
+
 /* summed layout shift over a full scroll */
 async function clsJob(vp, pageName) {
   const init = () => {
@@ -804,6 +847,7 @@ for (const vp of VIEWPORTS) {
   if (has("bar")) for (const p of ["home", "classes"].filter((p) => PAGES.includes(p))) parallel.push(["bar", vp, () => barJob(vp, p)]);
   if (has("turn")) for (const p of ["home", "classes", "approach"].filter((p) => PAGES.includes(p))) parallel.push(["turn", vp, () => turnJob(vp, p)]);
   if (has("steady")) for (const p of ["home", "classes", "approach"].filter((p) => PAGES.includes(p))) parallel.push(["steady", vp, () => steadyJob(vp, p)]);
+  if (has("load")) for (const l of LOCALES) for (const p of PAGES) parallel.push(["load", vp, () => loadJob(vp, l, p)]);
   if (has("chat")) parallel.push(["chat", vp, () => chatJob(vp)]);
   if (has("cls")) for (const p of PAGES) parallel.push(["cls", vp, () => clsJob(vp, p)]);
   if (has("resize") && PAGES.includes("home")) parallel.push(["resize", vp, () => resizeJob(vp)]);

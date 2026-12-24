@@ -6,7 +6,7 @@
    - initCore() runs once per locale layout mount (NotebookRuntime, useLayoutEffect) and returns the Core.
      Everything it attaches is torn down by core.destroy(): the rAF loop, Lenis, listeners, timers, observers.
    - core.mountPage() runs on every pathname change (NotebookRuntime, useEffect). It does the per-page work
-     the prototype did at load (frozen→open headings, wobbling drawings, the arrival half of a page
+     the prototype did at load (wobbling drawings, the arrival half of a page
      transition) and returns a cleanup.
    - Page scripts (lib/notebook/story.ts, and later classes/approach/talk) call getCore() inside their own
      useEffect, register frame hooks with core.addHook() and remove them in their cleanup. */
@@ -63,8 +63,6 @@ export interface Core {
   notes: Record<string, NoteText>;
   /** start watching new .ill drawings so they only wobble on screen */
   watchIll: () => void;
-  /** re-measure frozen→open headings (call after injecting headings) */
-  reserve: () => void;
   mountPage: () => () => void;
   destroy: () => void;
   alive: () => boolean;
@@ -538,80 +536,6 @@ export function initCore(opts: CoreOptions): Core {
     });
   };
 
-  /* 2 · frozen → open: every heading arrives narrow and heavy; its last phrase opens up as you read it */
-  type Head = { h: HTMLElement; o: HTMLElement; still?: boolean };
-  let heads: Head[] = [];
-  const scanHeads = (): void => {
-    heads = $$(".t-l, .t-xl")
-      .map((h): Head | null => {
-        let o = $(".fo", h) ?? $(".t-open", h);
-        if (!o) {
-          const tn = [...h.childNodes].reverse().find((n) => n.nodeType === 3 && (n.textContent ?? "").trim());
-          if (!tn) return null;
-          const m = (tn.textContent ?? "").match(/^([\s\S]*?)(\S+\s*)$/);
-          if (!m) return null;
-          o = document.createElement("span");
-          o.textContent = m[2];
-          tn.textContent = m[1];
-          tn.parentNode?.insertBefore(o, tn.nextSibling);
-        }
-        o.classList.add("fo");
-        return { h, o };
-      })
-      .filter((x): x is Head => x !== null);
-  };
-  /** which line each word of a heading is on, e.g. "0,0,1" */
-  const lines = (h: HTMLElement): string => {
-    const at: number[] = [];
-    let row = 0,
-      last = NaN;
-    const size = parseFloat(getComputedStyle(h).fontSize) || 16;
-    const walk = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
-    for (let n = walk.nextNode(); n; n = walk.nextNode())
-      for (const m of (n.nodeValue ?? "").matchAll(/\S+/g)) {
-        const r = document.createRange();
-        r.setStart(n, m.index);
-        r.setEnd(n, m.index + m[0].length);
-        const { bottom } = r.getBoundingClientRect();
-        if (Math.abs(bottom - last) > size * 0.5) row++;
-        last = bottom;
-        at.push(row);
-      }
-    return at.join();
-  };
-  const reserve = (): void =>
-    void (TOUCH ? [] : heads).forEach((head) => {
-      const { h } = head;
-      /* words must not change line while the reader scrolls: a heading that would re-wrap stays open */
-      const shapes = [0, 0.25, 0.5, 0.75, 1].map((k) => {
-        h.style.setProperty("--fo", String(k));
-        return lines(h);
-      });
-      head.still = new Set(shapes).size > 1;
-    });
-  /* touch: headings keep their open shape (the CSS default). Changing width while scrolling re-wraps them */
-  if (!RM && !TOUCH) {
-    let rt: ReturnType<typeof setTimeout> | undefined;
-    let lastW = innerWidth;
-    addEventListener(
-      "resize",
-      () => {
-        // a phone toolbar showing or hiding only changes the height: nothing to re-measure
-        if (innerWidth === lastW) return;
-        lastW = innerWidth;
-        clearTimeout(rt);
-        rt = setTimeout(reserve, 200);
-      },
-      { signal },
-    );
-    hooks.splice(1, 0, () => {
-      const vh = innerHeight;
-      /* read every heading, then write: alternating the two lays the page out once per heading */
-      const tops = heads.map(({ h, still }) => (still ? null : h.getBoundingClientRect())).map((r) => (!r || r.bottom < -50 || r.top > vh + 50 ? null : r.top));
-      tops.forEach((top, i) => top !== null && setVar(heads[i].h, "--fo", settle(clamp((vh * 0.82 - top) / (vh * 0.42))).toFixed(2)));
-    });
-  }
-
   const ready: Promise<void> = document.fonts.ready.then(() => undefined);
 
   let firstPage = true;
@@ -631,17 +555,13 @@ export function initCore(opts: CoreOptions): Core {
     }
     toned = $$("[data-tone]");
     tone = null;
-    scanHeads();
-    if (!RM) reserve();
     wake();
     void ready.then(() => {
       if (dead) return;
       pageTimers.push(setTimeout(watchIll, 60), setTimeout(watchIll, 900));
-      if (!RM) pageTimers.push(setTimeout(reserve, 120));
     });
     return () => {
       pageTimers.forEach(clearTimeout);
-      heads = [];
     };
   }
 
@@ -678,7 +598,6 @@ export function initCore(opts: CoreOptions): Core {
     ready,
     notes: NOTES,
     watchIll,
-    reserve,
     mountPage,
     destroy,
     alive: () => !dead,

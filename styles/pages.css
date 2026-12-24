@@ -92,6 +92,8 @@
 .a-mark .am-d{fill:var(--sun);transform-box:view-box;transform-origin:33px 78px;transform:scale(var(--ad,0))}
 .a-hero>*:not(.a-mark,.pgno,.peel,.pghead){position:relative}
 .why-word{color:var(--blue);font-weight:300;font-stretch:125%}
+/* always two lines, so the height does not depend on which font has loaded */
+html:lang(en) .a-hero .t-xl .t-open{display:block}
 .a-cue{color:var(--blue)}
 
 /* five reasons, five different arrivals */

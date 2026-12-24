@@ -22,11 +22,13 @@ import "../../styles/cta.css";
 /* the touch edition (html.touch: phones, tablets, narrow windows) always comes last */
 import "../../styles/touch.css";
 
+/* display "block": with "swap" the headings are first drawn in a fallback without our narrow and wide cuts, and jump
+   when the real font arrives. The fonts are preloaded, so the wait is short. */
 const archivo = localFont({
   src: "../../public/fonts/archivo-vf.woff2",
   weight: "300 800",
   style: "normal",
-  display: "swap",
+  display: "block",
   preload: true,
   adjustFontFallback: "Arial",
   fallback: ["Arial Narrow", "Arial", "sans-serif"],
@@ -39,7 +41,7 @@ const newsreader = localFont({
     { path: "../../public/fonts/newsreader-vf.woff2", weight: "300 500", style: "normal" },
     { path: "../../public/fonts/newsreader-italic-vf.woff2", weight: "300 500", style: "italic" },
   ],
-  display: "swap",
+  display: "block",
   preload: true,
   adjustFontFallback: "Times New Roman",
   fallback: ["Georgia", "serif"],
@@ -50,7 +52,7 @@ const hand = localFont({
   src: "../../public/fonts/patrickhand.woff2",
   weight: "400",
   style: "normal",
-  display: "swap",
+  display: "block",
   preload: true,
   adjustFontFallback: "Arial",
   fallback: ["Comic Sans MS", "cursive"],

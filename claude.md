@@ -61,6 +61,7 @@ Root `*.md` files: this one, `UIUXaudit.md` and `README.md`. Older plans and the
 - The two home editions share their scenes: `lib/notebook/scenes/*.ts`. A scene exposes `seek(0…1)`; desktop feeds it scroll progress, touch feeds it time. Change a scene there, change choreography in `story.ts` or `story-touch.ts`.
 - Touch behaviour: native scroll, no scroll-scrubbing, no page turn. Pages are sticky paper sheets that slide over each other (`--sheet`, resting place in svh; they never tilt), and each scene plays once on entry. Controls use `touch-action:pan-y` and must handle `pointercancel`.
 - **Steady before fast (owner, 2026-12-24).** Scrolling must never jump, tremble or flash on any device. Never hold a page in place from a script: pin it with `position:sticky`. On desktop the page under a turning page is pinned by CSS (`.under`, `--turn`, `--len`, `.lay` in `notebook.css`; `TURN` in `peel.ts` is the same number). `qa:mobile --checks=steady,turn` guards this; also look at the page turns full size.
+- **Nothing moves by itself (owner, 2026-12-24).** Headings are rendered in their final shape (`OpenEnd`, `.t-open`): never change font width or weight from a script, on load or on scroll. "why" moves only when pulled. Photos are never hidden, covered or lazy. Fonts use `display: block`. `qa:mobile --checks=load` guards this.
 - Per-frame code reads the layout first and only writes afterwards. Don't read `innerHeight`, rects or `getPointAtLength` after a write.
 - Other flags: `html.js`; `html.rm` (`?rm` or reduced motion: finished states, no movement); `html.lite` (`?lite`, save-data, ≤4 cores or memory); `html.intro` (first home visit, skip with `?noload`); `html.arriving` (arrival from a locale switch).
 
@@ -145,6 +146,6 @@ npm run qa:mobile    # mobile QA: overflow, tap targets, swipes, layout shift, s
 - Edit or delete root `*.md` documents without owner approval.
 
 ## Performance and accessibility targets (owner)
-- Lighthouse 95+ in every category. LCP under 2.5s. FID under 100ms. CLS under 0.1. Fonts use `swap`, with preloads limited to what the first screen uses.
+- Lighthouse 95+ in every category. LCP under 2.5s. FID under 100ms. CLS under 0.1. Fonts use `block` (steady headings, see above), with preloads limited to what the first screen uses.
 - Scroll targets (UIUXaudit baseline): main thread under 25% busy while scrolling, at most 1 style recalc per frame, layout shift under 0.05 over a full scroll.
 - WCAG 2.1 AA: semantic HTML, correct heading order, keyboard access, visible focus (`:focus-visible` in `brand.css`), reduced motion, and text alternatives for drawings.
